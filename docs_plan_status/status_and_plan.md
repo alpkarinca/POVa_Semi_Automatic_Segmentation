@@ -1,6 +1,6 @@
 # POVa: Our plan
 
-*Updated Monday, 21 December 2026, evening (Phase 4 complete). Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
+*Updated Monday, 21 December 2026, evening (Phases 1--4 complete; Phase 5 in progress). Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
 
 | Phase (roadmap) | Status |
 |---|---|
@@ -8,7 +8,7 @@
 | 2: Data, reference masks, hypotheses | ✅ Done |
 | 3: Experiments (4 methods) | ✅ Done |
 | 4: Evaluation and analysis | ✅ Done |
-| 5: Report and poster | ❌ Not started |
+| 5: Report and poster | 🟡 In progress |
 
 ---
 
@@ -105,15 +105,23 @@
 
 ### Phase 5: deliverables (split: [Alp](../tasks/alp/task.md) · [Giulia](../tasks/giulia/task.md), task 3; rules in [shared rules](../tasks/shared_rules.md), section 9; requirements in [project guidelines](../docs/project_guidelines.md))
 Points: solution 10 (done), **report 8, poster + presentation 12**.
-- [ ] **Hypotheses** (Alp): `docs/hypothesis_results.md`, H1–H8: confirmed / partly / rejected / could not be tested, with evidence.
-- [ ] **README** (Alp): installation, order of running, example data, folder structure.
+- [x] **Hypotheses** (Alp): `docs/hypothesis_results.md`, H1–H8: confirmed / partly / rejected / could not be tested, with evidence.
+- [x] **README** (Alp): installation, order of running, example data, folder structure.
 - [ ] **Report, LaTeX** (≥ 2 A4 pages): `main.tex`, introduction, related work, method, data (Giulia); results, discussion, limitations (Alp).
-  - **Compiled with tectonic** (`brew install tectonic`, then `cd docs/report && tectonic main.tex`), straight from the git repo. Not Overleaf: its GitHub sync is a paid feature, and we keep working in git, each in our own files.
-- [ ] **Poster, A3** (Giulia): task, solution, how well it works, main challenges, roles; `docs/poster/` (source + PDF).
+  - **Compile with Tectonic** (`brew install tectonic`, then `cd docs/report && tectonic main.tex` on Alp's Mac). Tectonic compiles `.tex` to PDF; it does not convert Markdown to LaTeX. Giulia's Windows installation is also available.
+- [ ] **Poster, A3 portrait** (Giulia): task, solution, how well it works, main challenges, roles; `docs/poster/` (source + PDF).
 - [ ] **Read the other's code** (both): notes in `docs/code_notes_<name>.md`; each of us must explain every part at the poster session (AI rule).
 - [ ] **Zip script** (Giulia): `code/make_zip.sh`; source, report PDF, poster PDF, example data, README.
 - [ ] **Together at the end:** abstract, conclusion, **team roles**, **AI-use paragraph** (both required by the guidelines); compile the report; poster check against the hypothesis results; rehearse explaining each other's code; decide about the old `Co-Authored-By` lines; build the zip and submit in IS BUT.
 - [ ] **Poster session (January):** both must attend.
+
+### Phase 5 progress
+- [x] Created the LaTeX report entry point, section placeholders, and Giulia's bibliography file.
+- [x] Prepared a visual-first A3 portrait poster brief for the external AI, including instructions to upload the FIT logo and the original overlay/curve/cost figures as attachments; removed the exploratory local poster files at Giulia's request.
+- [x] Installed Tectonic 0.17.0 on Giulia's Windows machine and compiled `docs/report/report.pdf`; BibTeX still reports that Alp's `refs_alp.bib` is missing.
+- [x] Drafted Giulia's introduction, related-work, method, and data sections with citations and values checked against the code and results.
+- [ ] Integrate Alp's report sections and bibliography, complete the shared sections, and recompile the full report without missing-reference warnings.
+- [ ] Generate the final A3 portrait poster (editable source + PDF), verify its takeaways against `docs/hypothesis_results.md`, write code notes, and test the ZIP script.
 
 ---
 

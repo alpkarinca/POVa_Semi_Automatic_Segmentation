@@ -1,0 +1,90 @@
+\section{Methods and Evaluation}
+\label{sec:method}
+
+\subsection{Compared methods}
+\label{sec:methods}
+
+All methods receive the same initial reference mask. \textit{Copy} returns the
+previous mask unchanged and serves as a lower-bound baseline. \textit{Flow
+Only} converts consecutive BGR frames to grayscale, estimates dense backward
+Farnebäck flow from frame $t+1$ to frame $t$, and uses the resulting sampling
+coordinates to warp the mask with bilinear interpolation. The warped values
+are thresholded at 0.5 to produce a binary mask.
+
+\textit{Flow + GrabCut} applies the same flow step, then refines the warped
+mask in a region of interest. An elliptical kernel of radius 15 pixels defines
+the trimap: the eroded mask is sure foreground, the inner uncertain band is
+probable foreground, the band outside the warped mask is probable background,
+and pixels outside the dilation are sure background. The region of interest
+is the dilated-mask bounding box expanded by 30 pixels and clipped to the
+image. GrabCut is initialized from this trimap and run for three iterations.
+If the mask or sure-foreground region is empty, or GrabCut fails, the method
+falls back to the warped mask (or preserves an empty input mask).
+
+The fourth method is SAM~2 with the Hiera-B+ checkpoint. It receives the same
+initial person mask and propagates it through the video without project-
+specific fine-tuning. In the reported run SAM~2 uses Apple MPS; the classical
+methods run on CPU. The runtime comparison is therefore not a controlled
+hardware benchmark.
+
+\subsection{Parameter calibration}
+\label{sec:calibration}
+
+We selected the classical parameters on five single-person DAVIS 2017
+sequences (\textit{hike}, \textit{lucia}, \textit{parkour},
+\textit{dance-twirl}, and \textit{breakdance}), using 424 annotated frames in
+total. DAVIS was used for calibration only, not for the project test results.
+Calibration was performed in two stages: a grid over Farnebäck window size
+and pyramid levels, followed by a grid over GrabCut band width and iteration
+count with the selected flow parameters fixed. At each stage, the setting
+with the highest mean of $\mathcal{J}$ and $\mathcal{F}$ was selected. The
+selected configuration and its mean calibration scores are shown in
+Table~\ref{tab:calibration}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Selected parameters and mean scores on the DAVIS calibration frames.}
+\label{tab:calibration}
+\begin{tabular}{lrrrrrrr}
+\hline
+Method & Window & Levels & Band & Iterations & $\mathcal{J}$ & $\mathcal{F}$ & $\mathcal{J}\&\mathcal{F}$ \\
+\hline
+Flow Only & 9 & 3 & -- & -- & 0.315 & 0.363 & 0.339 \\
+Flow + GrabCut & 9 & 3 & 15 & 3 & 0.548 & 0.528 & 0.538 \\
+\hline
+\end{tabular}
+\end{table}
+
+The selected Farnebäck settings also include a pyramid scale of 0.5, three
+iterations, polynomial neighbourhood size 5, and standard deviation 1.2.
+GrabCut uses a 30-pixel ROI margin. These settings were locked before running
+the project videos.
+
+\subsection{Experiments and metrics}
+\label{sec:experiments}
+
+We evaluate two modes. In \textit{full tracking}, each method starts from the
+reference mask at frame 0 and propagates to the end of the video. In
+\textit{re-initialisation}, every interval starts from its manually annotated
+mask and is propagated through the next reference frame; this measures local
+performance without carrying drift from earlier intervals. Scores are
+computed only at reference frames, excluding the input frame of each run.
+Runtime covers propagation only: file reading and writing, model loading, and
+SAM~2 state initialisation are excluded.
+
+Region overlap is measured by $\mathcal{J}$, the intersection over union of
+the predicted and reference masks. Boundary accuracy is measured by the
+DAVIS-style $\mathcal{F}$ measure, using a tolerance of 0.008 times the image
+diagonal (approximately eight pixels at our resolution). We also report
+$\mathcal{F}_2$, which uses a strict two-pixel tolerance; this makes boundary
+differences more visible for our relatively small subject. False-positive
+(FP) and false-negative (FN) pixel counts distinguish background included in
+the mask from person pixels missed by it.
+
+For full tracking, \textit{track loss} is the first reference frame at which
+$\mathcal{J}<0.5$, or ``never'' if no such frame occurs. \textit{Local
+$\mathcal{J}$} refers to the score from re-initialisation at the corresponding
+interval's end frame. Our implementations of $\mathcal{J}$, $\mathcal{F}$,
+and $\mathcal{F}_2$ were checked against the official DAVIS evaluation code
+on all 592 scored frames; the maximum difference was 0.000005.

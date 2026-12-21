@@ -1,0 +1,63 @@
+\section{Videos and Reference Data}
+\label{sec:data}
+
+The test set contains four recordings of the same person, resized to
+854-by-480 pixels. Frame extraction keeps each video's native frame rate and
+removes the first three seconds before the action and the final three seconds
+of extra recording. Table~\ref{tab:videos} summarises the resulting clips and
+reference masks.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test videos and manually annotated reference frames.}
+\label{tab:videos}
+\begin{tabular}{llrrll}
+\hline
+Video & Condition & FPS & Frames & Used interval & Reference masks \\
+\hline
+C  & Control & 30 & 344 & 3.00--14.47 s & 18; every 20 frames \\
+V1 & Camouflage & 30 & 374 & 3.00--15.47 s & 19; every 20 frames \\
+V2 & Low light & 24 & 274 & 3.00--14.42 s & 18; every 16 frames \\
+V3 & Acceleration & 30 & 317 & 3.00--13.57 s & 23; denser late sampling \\
+\hline
+\end{tabular}
+\end{table}
+
+Reference masks were drawn manually as polygons in CVAT with AI-assisted
+tools disabled. The masks are colour PNGs, with black for background and
+non-black pixels for the person. C and V1 were annotated every 20 frames;
+V2 was annotated every 16 frames, approximately 0.67 seconds at 24 FPS. V3
+was annotated every 20 frames through frame 240, then more densely around the
+acceleration (frames 245, 255, 260, 265, 270, 275, 280, 290, 300, and 310).
+The dataset contains 78 reference masks. Each frame was annotated by one
+person; an inter-annotator agreement check was not performed.
+
+The measured conditions are listed in Table~\ref{tab:video-properties}.
+Speed is the displacement of the reference-mask centre between annotated
+frames, expressed in pixels per video frame. Colour distance is the Lab
+distance between the mean person colour and the mean colour of a 15-pixel ring
+around the person. Brightness is the mean image intensity.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Measured properties of the four test videos, recorded before method evaluation.}
+\label{tab:video-properties}
+\begin{tabular}{lrrr}
+\hline
+Video & Median / max speed (px/frame) & Colour distance (Lab) & Mean brightness \\
+\hline
+C  & 4.0 / 4.6 & 98  & 131 \\
+V1 & 4.0 / 4.7 & 89  & 130 \\
+V2 & 5.0 / 6.2 & 24  & 31  \\
+V3 & 3.5 / 9.3 & 100 & 128 \\
+\hline
+\end{tabular}
+\end{table}
+
+These measurements qualify the intended conditions: V1 is only weakly
+camouflaged relative to C, while V2 combines low illumination with the
+smallest person--background colour distance and a lower frame rate. V3 reaches
+about three times its initial walking speed. The camera also drifts slightly
+during recording, so the videos are not perfectly fixed-camera sequences.

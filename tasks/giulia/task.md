@@ -151,7 +151,7 @@ What the code really does (read `tracker.py`, `run_tracking.py`, `run_sam2.py`, 
 ### 5. `sections/data.tex`
 The four videos (table: condition, fps, range used, frames), frame extraction, annotation protocol (CVAT polygons, AI tools off, adaptive sampling in V3, 78 masks), and the measured data properties (table from `hypotheses.md` section 0).
 
-### 6. Poster (`docs/poster/`), **A3**
+### 6. Poster (`docs/poster/`), **A3 portrait**
 - Tool of your choice; keep the source file and the exported `poster.pdf` in `docs/poster/`.
 - Content (guidelines): task, how we solved it, how well it works, main challenges, roles. Do not explain Farnebäck / GrabCut / SAM 2 themselves.
 - Suggested blocks: question + 4 conditions; the Flow + GrabCut step as a diagram; main results (compact table from `results/tables/summary.md`, `figures/overlay_grid.png`, one curve figure, `figures/cost.png`); 4–5 take-aways from the findings in the plan; roles; repo link / QR code.
@@ -164,9 +164,9 @@ Read `code/evaluate.py`, `run_sam2.py`, `measurements.py`, `make_tables.py`, `pl
 Builds the submission zip from the repo root: `README.md`, `code/`, `docs/` (with `report/report.pdf` and `poster/poster.pdf`), `masks/`, `results/` (without `results/check_tracker/`), `figures/`, `videos/` (example data). Excludes `frames/`, `data/`, `checkpoints/`, `.vscode/`, `__pycache__/`, `.git/`, `.DS_Store`. Prints the final size. No size limit is given; if IS BUT refuses the file, add an option to leave `videos/` out (the guidelines say to contact them).
 
 ## Done when
-- [ ] `main.tex` compiles with placeholder sections.
-- [ ] `introduction.tex`, `related_work.tex`, `method.tex`, `data.tex` written; method matches the code.
-- [ ] A3 poster draft (source + PDF) in `docs/poster/`.
+- [x] `main.tex` compiles with placeholder sections.
+- [x] `introduction.tex`, `related_work.tex`, `method.tex`, `data.tex` written; method matches the code.
+- [ ] A3 portrait poster draft (source + PDF) in `docs/poster/`.
 - [ ] `docs/code_notes_giulia.md`: you can explain all of Alp's code.
 - [ ] `code/make_zip.sh` builds the zip and prints its size.
 - [ ] Committed (only your files).

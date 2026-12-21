@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Video object segmentation assigns a foreground mask to a chosen object in each
+frame. This project studies a constrained, semi-automatic setting: given a
+manually drawn person mask $M_t$ in frame $I_t$, a tracker uses the next frame
+$I_{t+1}$ to predict $M_{t+1}$. The process is repeated recursively, so each
+prediction becomes the input to the next step. The central questions are where
+and why this frame-pair approach fails, and how its accuracy and computational
+cost compare with the video segmentation model SAM~2.
+
+We recorded four videos of the same person walking. The control video C
+provides the baseline. V1 uses clothing intended to blend into the background,
+challenging colour-based foreground separation; V2 is recorded in low light,
+challenging image-based motion estimation; and V3 includes an acceleration,
+challenging the small-displacement assumption of frame-to-frame motion
+estimation. Measurements made before testing show that V1 is a relatively weak
+camouflage case, while V2 is also a low-contrast case. These properties are
+reported rather than treated as controlled effects.
+
+We compare copying the previous mask, optical-flow propagation alone, optical
+flow followed by GrabCut refinement, and SAM~2. The hypotheses and their
+decision rules were committed before the experiments
+(\texttt{7b43dd2}). DAVIS is used only to select the classical tracker
+parameters; all test results come from our four videos and their manually
+annotated reference masks.
