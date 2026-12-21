@@ -87,8 +87,8 @@ Writes CSV + Markdown (`.md`) of each table to `results/tables/`:
 - **`summary`**: for every method × video × mode (`full`, `reinit`): mean J, F, F2, J&F over the evaluated reference frames. Also a compact report version: rows = methods, columns = videos, cells = mean J (full) with F2 in brackets. (H2, H3, H4, H6)
 - **`track_loss`**: method × video: track-loss frame in full tracking (frame number and time in seconds, using fps 30 / V2 24), "never" if not lost. (H1, H2(a), H4(b), H5(b))
 - **`errors`**: method × video × mode: mean FP and FN pixels, and FP share = FP / (FP + FN). (H2(b), H3(a), H4(c), H5(d))
-- **`runtime`**: method × video: ms/frame (full), and per method the mean; plus the device (CPU / MPS). (H7)
-- **`cost`**: per video: J(SAM 2) − J(Flow + GrabCut) and ms(SAM 2) / ms(Flow + GrabCut). (H6, H7)
+- **`runtime`**: method × video: ms/frame from **re-init** (main column; in full tracking the mask can shrink and GrabCut is skipped, see the notes in the plan) and from full (extra column), and per method the mean; plus the device (CPU / MPS). (H7)
+- **`cost`**: per video: J(SAM 2) − J(Flow + GrabCut) and ms(SAM 2) / ms(Flow + GrabCut), with re-init ms/frame. (H6, H7)
 
 ### 2. `code/plot_curves.py`
 Before writing the plotting code, follow the dataviz skill if your AI has one.
