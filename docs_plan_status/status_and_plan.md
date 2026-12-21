@@ -99,29 +99,52 @@
   - In V3 the correlation of local J with flow magnitude is weak (Flow Only ρ = −0.06), but this is biased by the short fast-part intervals (see notes).
   - Pooled correlations mostly separate V2 from the rest; for H8 we use the per-video rows.
 
+### Phase 5: deliverables (in progress)
+- [x] **Hypotheses judged** (Alp): [docs/hypothesis_results.md](../docs/hypothesis_results.md), H1–H8 with verdict, evidence and summary table (`a9a3bd2`).
+- [x] **README** (Alp): installation, order of running, example data, folder structure (`a9a3bd2`).
+- [x] **Report skeleton** (Giulia): `main.tex`, `refs_giulia.bib`, placeholders; introduction, related work, method and data written (`671b7b1`).
+- [x] **Tectonic 0.17.0** installed on both machines; the full report compiles without warnings.
+- [x] **Poster brief** (Giulia) for an external AI tool: visual-first A3 portrait layout, FIT logo and our own figures as attachments (to be named in the AI-use paragraph).
+- Findings while judging the hypotheses:
+  - Flow + GrabCut is lost at frame 280 in C, V1 and V3, which is the same moment (9.33 s) in all three, with the same error (FP band along the tree line). So the loss in V3 is not caused by the acceleration (H5(b)). In V2 the same moment is frame 224, but V2 is already lost at frame 16.
+  - In every video the person stands almost still for 3–5 intervals (around 5–8 s). Local J is higher there in 7 of 8 method × video cases, so the strong speed correlation mostly separates standing from walking.
+  - The V3 fast part loses more only when intervals of the same length are compared (Flow Only, 5 frames: 1 − local J 0.19 vs 0.06) → H5(c) partly confirmed.
+
 ---
 
 ## 2. To do (in this order)
 
 ### Phase 5: deliverables (split: [Alp](../tasks/alp/task.md) · [Giulia](../tasks/giulia/task.md), task 3; rules in [shared rules](../tasks/shared_rules.md), section 9; requirements in [project guidelines](../docs/project_guidelines.md))
 Points: solution 10 (done), **report 8, poster + presentation 12**.
-- [x] **Hypotheses** (Alp): `docs/hypothesis_results.md`, H1–H8: confirmed / partly / rejected / could not be tested, with evidence.
-- [x] **README** (Alp): installation, order of running, example data, folder structure.
-- [ ] **Report, LaTeX** (≥ 2 A4 pages): `main.tex`, introduction, related work, method, data (Giulia); results, discussion, limitations (Alp).
-  - **Compile with Tectonic** (`brew install tectonic`, then `cd docs/report && tectonic main.tex` on Alp's Mac). Tectonic compiles `.tex` to PDF; it does not convert Markdown to LaTeX. Giulia's Windows installation is also available.
+- [ ] **Report, LaTeX** (≥ 2 A4 pages): text done, all 11 sections written (one plain student voice; abstract, conclusion, roles and AI use together); 10pt, 2 cm margins, about 7 pages; compiles without warnings. Final `report.pdf`: checklist step 3.
+  - Compile: `cd docs/report && tectonic main.tex` (Tectonic installed on both machines).
 - [ ] **Poster, A3 portrait** (Giulia): task, solution, how well it works, main challenges, roles; `docs/poster/` (source + PDF).
-- [ ] **Read the other's code** (both): notes in `docs/code_notes_<name>.md`; each of us must explain every part at the poster session (AI rule).
+- [ ] **Read the other's code** (both): each of us must explain every part at the poster session (AI rule). Decided on 21 Dec: no `code_notes_*.md` files; we explain the code to each other out loud (checklist step 10).
 - [ ] **Zip script** (Giulia): `code/make_zip.sh`; source, report PDF, poster PDF, example data, README.
-- [ ] **Together at the end:** abstract, conclusion, **team roles**, **AI-use paragraph** (both required by the guidelines); compile the report; poster check against the hypothesis results; rehearse explaining each other's code; decide about the old `Co-Authored-By` lines; build the zip and submit in IS BUT.
+- [ ] **Together at the end:** the checklist below (final report PDF, poster check, `Co-Authored-By`, zip, IS BUT, rehearsal).
 - [ ] **Poster session (January):** both must attend.
 
-### Phase 5 progress
-- [x] Created the LaTeX report entry point, section placeholders, and Giulia's bibliography file.
-- [x] Prepared a visual-first A3 portrait poster brief for the external AI, including instructions to upload the FIT logo and the original overlay/curve/cost figures as attachments; removed the exploratory local poster files at Giulia's request.
-- [x] Installed Tectonic 0.17.0 on Giulia's Windows machine and compiled `docs/report/report.pdf`; BibTeX still reports that Alp's `refs_alp.bib` is missing.
-- [x] Drafted Giulia's introduction, related-work, method, and data sections with citations and values checked against the code and results.
-- [ ] Integrate Alp's report sections and bibliography, complete the shared sections, and recompile the full report without missing-reference warnings.
-- [ ] Generate the final A3 portrait poster (editable source + PDF), verify its takeaways against `docs/hypothesis_results.md`, write code notes, and test the ZIP script.
+### Before submission: checklist (go through it together, step by step; nothing is uploaded before every box is ticked)
+**Why this matters:** Tectonic always writes `main.pdf` (named after `main.tex`), but the file we hand in is `docs/report/report.pdf` (README link, shared rules section 9, `make_zip.sh`). The `report.pdf` in the repo now is an **old placeholder build** with empty sections; it must be replaced. `main.pdf` is only a local preview and is never committed or zipped.
+
+1. [ ] **Both pushed, both pulled:** `git pull --rebase`, `git status` clean on both machines.
+2. [ ] **Text final:** AI-use paragraph names every AI tool we used, including the poster tool if the poster was made with AI; no `[...]` placeholders left in any section.
+3. [ ] **Final report PDF:**
+   - `cd docs/report && tectonic main.tex`: no `warning` / `error` lines.
+   - Open `main.pdf` and check: page count, all figures and tables numbered, no `??`, references listed, names spelled right (Karınca, Orrù).
+   - `mv main.pdf report.pdf` (overwrites the old placeholder), open `report.pdf` once more, commit **only** `report.pdf`.
+   - Make sure no `main.pdf` is left in `docs/report/` (it would end up in the zip).
+4. [ ] **Poster:** `docs/poster/poster.pdf` (A3 portrait) and its source in `docs/poster/`; roles on the poster; take-aways match `docs/hypothesis_results.md`; FIT logo moved from `poster_images/` to `docs/poster/`.
+5. [ ] **README links work:** `docs/report/report.pdf` and `docs/poster/poster.pdf` exist and open.
+6. [ ] **`Co-Authored-By` lines** in the git history: decide together.
+7. [ ] **Zip** with `code/make_zip.sh`, then **unzip it into an empty temp folder and check it by hand:**
+   - Inside: `README.md`, `code/`, `docs/` (with `report/report.pdf` and `poster/poster.pdf`), `masks/`, `results/`, `figures/`, `videos/`.
+   - Not inside: `frames/`, `data/`, `checkpoints/`, `.vscode/`, `__pycache__/`, `.git/`, `.DS_Store`, `results/check_tracker/`, `docs/report/main.pdf`, `poster_images/`.
+   - Open `report.pdf` and `poster.pdf` **from the unzipped folder** and check that they are the final versions, not older ones.
+   - Note the zip size.
+8. [ ] **Final push**; check that the GitHub repo is still public (it was on 21 Dec) and shows the final commit.
+9. [ ] **Upload the zip to IS BUT**, download it once and check that it opens.
+10. [ ] **Rehearsal:** each of us explains the other's code once (we decided not to write code notes, so this is done out loud).
 
 ---
 
@@ -130,7 +153,7 @@ Points: solution 10 (done), **report 8, poster + presentation 12**.
 | Day | Plan | Status |
 |---|---|---|
 | Sunday, 20 Dec | Annotations and hypotheses | ✅ Annotations on Sunday; hypotheses committed Monday 11:30, before any experiment |
-| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Code, calibration, all experiments, tables, curves and overlays |
+| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Code, calibration, all experiments, tables, curves and overlays; in the evening Phase 5 started (hypothesis results, README, report skeleton and Giulia's sections) |
 | Tuesday, 22 Dec | Analysis write-up, report (LaTeX), A3 poster, README, zip | Phase 5 |
 | January | Poster session (both must attend) | |
 

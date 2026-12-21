@@ -1,6 +1,6 @@
 # Hypothesis results
 
-**Team:** Alp Karınca, Giulia Orrù · **Written:** 22 December 2026, after all experiments (Phase 5).
+**Team:** Alp Karınca, Giulia Orrù · **Written:** 21 December 2026, after all experiments (Phase 5).
 
 This file judges the hypotheses in [hypotheses.md](hypotheses.md), which were committed before any experiment (`7b43dd2`) and are not changed. For each hypothesis we use exactly the **Check** written there. The report and the poster refer to this file and never give a different verdict.
 
