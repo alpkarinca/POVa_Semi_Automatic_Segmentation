@@ -4,6 +4,7 @@
 
 - Task 1: SAM 2 and evaluation: ✅ Completed
 - Task 2: tables, curves, error analysis (Phase 4): ✅ Completed
+- **Task 3: hypothesis results, README, report results / discussion / limitations (Phase 5): current task → [jump](#task-3-hypothesis-results-readme-report-results--discussion--limitations-phase-5)**
 
 ---
 
@@ -105,3 +106,60 @@ Before writing the plotting code, follow the dataviz skill if your AI has one.
 - [x] `plot_curves.py` writes the 4 curve figures, `fp_fn.png` and `cost.png`. Method colours changed to a colour-blind safe set (shared rules, section 8).
 - [x] Both scripts run from the repo root without arguments.
 - [x] Code, tables and figures are committed (only your files).
+
+---
+
+# Task 3: hypothesis results, README, report results / discussion / limitations (Phase 5)
+
+Read section 9 of the shared rules (guidelines, LaTeX files, numbers, names, what is final). Giulia writes `main.tex`, introduction, related work, method, data, the poster and the zip script at the same time; nothing here needs her text.
+
+Sources: [docs/hypotheses.md](../../docs/hypotheses.md) (each hypothesis has a **Check** paragraph: use exactly that check), `results/tables/*.md`, `figures/`, the findings and notes in [docs_plan_status/status_and_plan.md](../../docs_plan_status/status_and_plan.md).
+
+## Your files (only you edit these)
+- `docs/hypothesis_results.md`
+- `README.md` (repo root)
+- `docs/report/sections/results.tex`, `docs/report/sections/discussion.tex`, `docs/report/sections/limitations.tex`, `docs/report/refs_alp.bib`
+- `docs/code_notes_alp.md` (your notes on Giulia's code, step 6)
+
+## Steps
+
+### 1. `docs/hypothesis_results.md`
+For H1–H8 (and their parts a, b, c ...), one block each:
+- **Verdict:** confirmed / partly confirmed / rejected / could not be tested.
+- **Evidence:** the numbers from the check in `hypotheses.md`, with the table or figure they come from.
+- **Why** (one or two sentences), especially when the result is unexpected.
+End with a summary table like the one at the end of `hypotheses.md`: predicted vs observed.
+
+Known points to handle honestly (all in the plan's notes):
+- H2(a), H2(b), H5(b) look rejected (Flow Only lost at frame 40 in C; its error is FP, not FN; lost long before the fast part of V3).
+- H3: J(C) − J(V1) of Flow + GrabCut is 0.004 → by the rule written in `hypotheses.md`, "could not be tested".
+- H4: support it with the V2 flow finding (flow sees 37 % of the motion).
+- H5(c), H8 in V3: biased by the short fast-part intervals → say what can and cannot be concluded.
+- H8: use the per-video correlation rows, not the pooled ones.
+- H7: re-init runtimes; different hardware for SAM 2.
+
+### 2. `README.md` (also the "instructions how to use your code" the guidelines ask for)
+- One paragraph: what the project is (link to the proposal and the report PDF).
+- Installation: Python 3, `pip install opencv-python numpy matplotlib pillow`, PyTorch, SAM 2 via `code/install_sam2.sh`.
+- Order of running, one command per line: `extract_frames.sh` → `run_tracking.py <method>` (×3) and `run_sam2.py` → `evaluate.py results/<method>` (×4) → `measurements.py`, `flow_magnitude.py` → `make_tables.py`, `plot_curves.py`, `correlation.py`, `overlays.py`. Mention `calibrate.py` (needs DAVIS via `download_davis.sh`; parameters already locked in `config.json`).
+- Example data: what is in the zip (`videos/`, `masks/`, `results/`) and how to get the frames back (`extract_frames.sh`).
+- Folder structure (one line per folder), and a 4-line results summary (mean J per method) pointing to `results/tables/summary.md`.
+
+### 3. `sections/results.tex`
+How much (compact table from `summary.md` + one or two `curves_<video>.png`), when (`track_loss.md`: drift vs sudden loss), why: errors (`errors.md`, `fp_fn.png`), measurements (`correlation.md`, the V2 flow finding), SAM 2 cost (`cost.md`, `cost.png`), `overlay_grid.png`. Facts only; interpretation goes to the discussion. The guidelines' minimum is 2 pages for the whole report, so choose the strongest figures; do not include all of them.
+
+### 4. `sections/discussion.tex`
+Per condition: which assumption broke and how we see it; why Flow Only drifts by FP; what GrabCut adds and when it hurts (V2); SAM 2 vs classical (accuracy vs ~4× time). Refer to the verdicts in `hypothesis_results.md` (e.g. "H4 confirmed").
+
+### 5. `sections/limitations.tex`
+Short paragraphs from the plan's "Notes for the report", grouped: data (weak camouflage, camera drift, durations, one annotator, coarse V2 masks), evaluation (F saturation → F2, V3 interval lengths and weighting, pooled correlations), method/calibration (grid edges, levels, frame 0, GrabCut fallback in V2), runtime (hardware, mask size).
+
+### 6. Read Giulia's code (for the poster session)
+Read `code/tracker.py`, `run_tracking.py`, `calibrate.py`, `flow_magnitude.py`, `correlation.py`, `overlays.py` until you can explain every line. Write short notes in `docs/code_notes_alp.md`: what each function does, why backward flow + `remap`, how the trimap is built, the GrabCut fallbacks, how calibration picks the parameters, how Spearman is computed. Questions you cannot answer go to Giulia.
+
+## Done when
+- [ ] `docs/hypothesis_results.md` covers H1–H8 with verdict, evidence and the summary table.
+- [ ] `README.md` lets someone install and re-run everything in order, with the example data explained.
+- [ ] `results.tex`, `discussion.tex`, `limitations.tex` written, numbers copied from `results/tables/`.
+- [ ] `docs/code_notes_alp.md`: you can explain all of Giulia's code.
+- [ ] Committed (only your files).

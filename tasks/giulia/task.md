@@ -4,6 +4,7 @@
 
 - Task 1: classical tracker and calibration code: ✅ Completed
 - Task 2: flow magnitude, correlation (H8), overlays (Phase 4): ✅ Completed
+- **Task 3: report skeleton / introduction / related work / method / data, poster, zip (Phase 5): current task → [jump](#task-3-report-skeleton--introduction--related-work--method--data-poster-zip-phase-5)**
 
 ---
 
@@ -111,3 +112,61 @@ Write `results/flow_magnitude.csv`: `video,frame,flow_mag_person,flow_mag_backgr
 - [x] All three scripts run from the repo root without arguments.
 - [x] Figure method labels use the updated colour-blind-safe palette; TP/FP/FN overlay colours remain unchanged.
 - [x] Code, tables and figures are committed (only your files), commit `c2a99a7`.
+
+---
+
+# Task 3: report skeleton / introduction / related work / method / data, poster, zip (Phase 5)
+
+Read section 9 of the shared rules (guidelines, LaTeX files, numbers, names, what is final). Alp writes the hypothesis results, README, and the results / discussion / limitations sections at the same time; nothing here needs his text.
+
+Sources: [docs/project_guidelines.md](../../docs/project_guidelines.md), [docs/Project Proposal - 18.11.26.pdf](../../docs/Project%20Proposal%20-%2018.11.26.pdf), [docs/roadmap.md](../../docs/roadmap.md), [docs/hypotheses.md](../../docs/hypotheses.md) (section 0: data measurements), `code/` (what was really implemented), `code/config.json`, `results/calibration.csv`, `results/tables/*.md`, `figures/`, [docs_plan_status/status_and_plan.md](../../docs_plan_status/status_and_plan.md).
+
+## Your files (only you edit these)
+- `docs/report/main.tex`, `docs/report/refs_giulia.bib`
+- `docs/report/sections/introduction.tex`, `related_work.tex`, `method.tex`, `data.tex`
+- `docs/poster/` (all poster files)
+- `code/make_zip.sh`
+- `docs/code_notes_giulia.md` (your notes on Alp's code, step 7)
+
+## Steps
+
+### 1. `main.tex`
+Article class, A4, title, both names, `\graphicspath{{../../figures/}}`, `\input` of the sections in this order: abstract, introduction, related_work, method, data, results, discussion, limitations, conclusion, roles, ai_use; `\bibliography{refs_giulia,refs_alp}`. Create **empty placeholder files** for all sections that are not yours (one comment line each), so it compiles from the start. Compile with tectonic (shared rules section 9): `cd docs/report && tectonic main.tex`.
+
+### 2. `sections/introduction.tex` (task definition)
+The task (frame-pair tracker: frame t, mask t, frame t+1 → mask t+1, applied recursively from one manual mask), our question (where and why does it fail, how much better is SAM 2), the three conditions and the assumption each one attacks, and that the hypotheses were committed before the experiments (`7b43dd2`).
+
+### 3. `sections/related_work.tex` (required: "short review of existing solutions")
+One short paragraph each, with citations in `refs_giulia.bib`: dense optical flow (Farnebäck 2003), GrabCut (Rother et al. 2004), semi-supervised video object segmentation and mask propagation (e.g. OSVOS, STM/XMem as memory-based methods), SAM 2 (Ravi et al. 2024), DAVIS benchmark and metrics (Pont-Tuset et al. 2017). Keep it short; the guidelines say not to explain existing methods in detail.
+
+### 4. `sections/method.tex`
+What the code really does (read `tracker.py`, `run_tracking.py`, `run_sam2.py`, `evaluate.py`):
+- The 4 methods; Flow Only: backward Farnebäck flow + `remap` of the mask, threshold 0.5; Flow + GrabCut: trimap (erode / dilate by `band`), ROI with margin, GrabCut with `GC_INIT_WITH_MASK` only in the uncertain band; failure cases.
+- Calibration on DAVIS (5 sequences, two-stage grid, chosen values from `config.json`, small table from `calibration.csv`); DAVIS is used only for this.
+- SAM 2 Hiera-B+, started from the same first mask, no tuning, MPS.
+- Experiments: full tracking and re-initialisation; runtime measurement (only the step / propagation).
+- Metrics: J, F (DAVIS, ~8 px), F2 (2 px) and why we added it, FP/FN, track loss, local J; checked against the official DAVIS code.
+- A small diagram of the Flow + GrabCut step is welcome (it can be reused on the poster).
+
+### 5. `sections/data.tex`
+The four videos (table: condition, fps, range used, frames), frame extraction, annotation protocol (CVAT polygons, AI tools off, adaptive sampling in V3, 78 masks), and the measured data properties (table from `hypotheses.md` section 0).
+
+### 6. Poster (`docs/poster/`), **A3**
+- Tool of your choice; keep the source file and the exported `poster.pdf` in `docs/poster/`.
+- Content (guidelines): task, how we solved it, how well it works, main challenges, roles. Do not explain Farnebäck / GrabCut / SAM 2 themselves.
+- Suggested blocks: question + 4 conditions; the Flow + GrabCut step as a diagram; main results (compact table from `results/tables/summary.md`, `figures/overlay_grid.png`, one curve figure, `figures/cost.png`); 4–5 take-aways from the findings in the plan; roles; repo link / QR code.
+- A3 is small: few words, big figures. Use the colours from shared rules section 8. The take-aways are checked against `docs/hypothesis_results.md` together at the end.
+
+### 7. Read Alp's code (for the poster session)
+Read `code/evaluate.py`, `run_sam2.py`, `measurements.py`, `make_tables.py`, `plot_curves.py` until you can explain every line. Write short notes in `docs/code_notes_giulia.md`: how J, F and F2 are computed (boundary map, tolerance disk), how SAM 2 is started and timed, how full and re-init runs differ, how track loss and local J are derived. Questions you cannot answer go to Alp.
+
+### 8. `code/make_zip.sh`
+Builds the submission zip from the repo root: `README.md`, `code/`, `docs/` (with `report/report.pdf` and `poster/poster.pdf`), `masks/`, `results/` (without `results/check_tracker/`), `figures/`, `videos/` (example data). Excludes `frames/`, `data/`, `checkpoints/`, `.vscode/`, `__pycache__/`, `.git/`, `.DS_Store`. Prints the final size. No size limit is given; if IS BUT refuses the file, add an option to leave `videos/` out (the guidelines say to contact them).
+
+## Done when
+- [ ] `main.tex` compiles with placeholder sections.
+- [ ] `introduction.tex`, `related_work.tex`, `method.tex`, `data.tex` written; method matches the code.
+- [ ] A3 poster draft (source + PDF) in `docs/poster/`.
+- [ ] `docs/code_notes_giulia.md`: you can explain all of Alp's code.
+- [ ] `code/make_zip.sh` builds the zip and prints its size.
+- [ ] Committed (only your files).

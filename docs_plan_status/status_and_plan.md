@@ -44,6 +44,7 @@
 
 ### Phase 1: evaluation code, tracker, calibration ✅
 - [x] **`code/evaluate.py`** (Alp): J, F (official DAVIS boundary measure, ~8 px tolerance), J&F, FP, FN, plus **F2** (same F with a strict 2 px tolerance). Self-test passes on all 78 masks.
+- [x] **Checked against the official DAVIS code** (`davis2017-evaluation`, `metrics.py`): J, F and F2 are identical on all 592 scored frames of the 4 methods (max difference 0.000005, rounding only). All Phase 4 scripts were re-run with the same output (21 Dec, evening).
 - [x] **DAVIS subset** (Giulia) downloaded to `data/DAVIS/` (git-ignored): `hike`, `lucia`, `parkour`, `dance-twirl`, `breakdance`.
 - [x] **Tracker** (Giulia): `code/tracker.py` with Copy Previous Mask, Flow Only (backward Farnebäck flow + `remap` of the mask), Flow + GrabCut (trimap band, ROI, GrabCut in the band) and the failure cases (empty mask, ROI clipped to the image, GrabCut error → warped mask). Runner `code/run_tracking.py`, visual and failure-case check `code/check_tracker.py`.
 - [x] **Calibration on DAVIS** (`code/calibrate.py`): 15 grid settings, 424 frames, in two stages (flow first, then GrabCut with the flow fixed). Full grid in `results/calibration.csv`.
@@ -102,11 +103,16 @@
 
 ## 2. To do (in this order)
 
-### Phase 5: deliverables
-- [ ] **Hypotheses:** go through H1–H8 one by one: confirmed / rejected / could not be tested.
-- [ ] **Figures:** overlays of failed frames side by side, J curves (made by the Phase 4 scripts).
-- [ ] **Report, poster, README** (installation, order of running, folder structure) and **zip**. Check the size limit: videos are 133 MB and frames ~250 MB; the frames can be regenerated with the script.
-- [ ] **Git history:** remove the old `Co-Authored-By` trailers (Claude, Copilot) with a force push, when both of us have pushed everything.
+### Phase 5: deliverables (split: [Alp](../tasks/alp/task.md) · [Giulia](../tasks/giulia/task.md), task 3; rules in [shared rules](../tasks/shared_rules.md), section 9; requirements in [project guidelines](../docs/project_guidelines.md))
+Points: solution 10 (done), **report 8, poster + presentation 12**.
+- [ ] **Hypotheses** (Alp): `docs/hypothesis_results.md`, H1–H8: confirmed / partly / rejected / could not be tested, with evidence.
+- [ ] **README** (Alp): installation, order of running, example data, folder structure.
+- [ ] **Report, LaTeX** (≥ 2 A4 pages): `main.tex`, introduction, related work, method, data (Giulia); results, discussion, limitations (Alp).
+- [ ] **Poster, A3** (Giulia): task, solution, how well it works, main challenges, roles; `docs/poster/` (source + PDF).
+- [ ] **Read the other's code** (both): notes in `docs/code_notes_<name>.md`; each of us must explain every part at the poster session (AI rule).
+- [ ] **Zip script** (Giulia): `code/make_zip.sh`; source, report PDF, poster PDF, example data, README.
+- [ ] **Together at the end:** abstract, conclusion, **team roles**, **AI-use paragraph** (both required by the guidelines); compile the report; poster check against the hypothesis results; rehearse explaining each other's code; decide about the old `Co-Authored-By` lines; build the zip and submit in IS BUT.
+- [ ] **Poster session (January):** both must attend.
 
 ---
 
@@ -116,7 +122,8 @@
 |---|---|---|
 | Sunday, 20 Dec | Annotations and hypotheses | ✅ Annotations on Sunday; hypotheses committed Monday 11:30, before any experiment |
 | Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Code, calibration, all experiments, tables, curves and overlays |
-| Tuesday, 22 Dec | Analysis write-up, report, poster, README, zip | Phase 5 |
+| Tuesday, 22 Dec | Analysis write-up, report (LaTeX), A3 poster, README, zip | Phase 5 |
+| January | Poster session (both must attend) | |
 
 ### Today (Monday)
 | Step | Task | Status |
