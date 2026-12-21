@@ -7,7 +7,7 @@
 | 1: Tracker and DAVIS calibration | ✅ Done |
 | 2: Data, reference masks, hypotheses | ✅ Done |
 | 3: Experiments (4 methods) | ✅ Done |
-| 4: Evaluation and analysis | ⏳ Tables and curves done (Alp); flow magnitude, correlation, overlays (Giulia) |
+| 4: Evaluation and analysis | ✅ Alp's tables and curves; Giulia's measurements, H8 correlation and overlays |
 | 5: Report and poster | ❌ Not started |
 
 ---
@@ -72,6 +72,7 @@
 
 ### Phase 4: per-frame measurements ✅
 - [x] **`code/measurements.py`** (Alp) → `results/measurements.csv`: brightness, colour distance, speed on every reference frame. Same values as in [docs/hypotheses.md](../docs/hypotheses.md).
+- [x] **`code/flow_magnitude.py`** (Giulia) → `results/flow_magnitude.csv`: 74 annotated frames excluding frame 0, with mean backward-flow magnitude on the person and background. V3 check passes: 2.713 px/frame before frame 255, 7.859 after.
 
 ### Phase 4: tables and curves (Alp) ✅
 - [x] **`code/make_tables.py`** → `results/tables/` (CSV + Markdown):
@@ -95,8 +96,9 @@
 
 ### Phase 4: evaluation and analysis (split: [Alp](../tasks/alp/task.md) · [Giulia](../tasks/giulia/task.md), task 2)
 - [x] **How much, When, Why (errors), SAM 2 cost** (Alp): done, see section 1.
-- [ ] **Why, measurements** (Giulia): per-frame flow magnitude with the locked flow; correlation of J with brightness, colour distance, speed and flow magnitude (H8).
-- [ ] **Overlays** (Giulia): failed frames, 4 methods side by side.
+- [x] **Why, measurements (flow magnitude)** (Giulia): computed with the locked flow and checked for the expected V3 increase.
+- [x] **Correlation (H8)** (Giulia): Spearman correlations of local J with brightness, colour distance, speed and flow magnitude, globally and per video; 80 rows in `results/tables/correlation.csv`/`.md`, scatter plot in `figures/h8_scatter.png` (video-coloured points; method labels use the updated palette).
+- [x] **Overlays** (Giulia): eight per-video comparisons (track-loss plus next reference) and `figures/overlay_grid.png`; J labels verified against `scores.csv`, method labels use the updated palette, and TP/FP/FN retain their semantic colours.
 
 ### Phase 5: deliverables
 - [ ] **Hypotheses:** go through H1–H8 one by one: confirmed / rejected / could not be tested.
@@ -111,7 +113,7 @@
 | Day | Plan | Status |
 |---|---|---|
 | Sunday, 20 Dec | Annotations and hypotheses | ✅ Annotations on Sunday; hypotheses committed Monday 11:30, before any experiment |
-| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Code, calibration, all experiments · ⏳ tables, curves, overlays |
+| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Code, calibration, all experiments, tables, curves and overlays |
 | Tuesday, 22 Dec | Analysis write-up, report, poster, README, zip | Phase 5 |
 
 ### Today (Monday)
@@ -121,12 +123,12 @@
 | 2 | SAM 2 runs, measurements (Alp) · Copy, Flow Only, Flow + GrabCut (Giulia) | ✅ |
 | 3 | DAVIS calibration → lock the parameters → commit | ✅ |
 | 4 | Full tracking + re-initialisation for all methods, ms/frame | ✅ |
-| 5 | ✅ Tables, curves, FP/FN (Alp) · ⏳ flow magnitude, correlation, overlays (Giulia) | ⏳ |
+| 5 | Tables, curves, FP/FN (Alp) · flow magnitude, correlation, overlays (Giulia) | ✅ |
 | Evening | **Checkpoint:** all tables and curves ready? Figures are made by scripts, so Tuesday is only writing | |
 
 ### If we fall behind (cut in this order)
-1. Correlation (H8) → Tuesday morning.
-2. Overlays for fewer frames (one per video).
+1. Correlation (H8) ✅ completed.
+2. Overlays ✅ completed.
 3. **Never cut:** the J/F table and the per-frame J curves.
 
 ---

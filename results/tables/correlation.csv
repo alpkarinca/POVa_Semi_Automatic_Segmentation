@@ -1,0 +1,81 @@
+method,scope,measurement,label,n,spearman_rho,interpretation
+copy,all,brightness,Brightness,74,0.2937,weak
+copy,all,color_dist,Person-background colour distance,74,0.3917,not weak
+copy,all,speed,Person speed (px/frame),74,-0.6033,not weak
+copy,all,flow_mag_person,Flow magnitude on person (px/frame),74,-0.3181,not weak
+copy,C,brightness,Brightness,17,0.8613,not weak
+copy,C,color_dist,Person-background colour distance,17,0.2784,weak
+copy,C,speed,Person speed (px/frame),17,-0.8216,not weak
+copy,C,flow_mag_person,Flow magnitude on person (px/frame),17,-0.8289,not weak
+copy,V1,brightness,Brightness,18,0.3164,not weak
+copy,V1,color_dist,Person-background colour distance,18,0.2197,weak
+copy,V1,speed,Person speed (px/frame),18,-0.5666,not weak
+copy,V1,flow_mag_person,Flow magnitude on person (px/frame),18,-0.8146,not weak
+copy,V2,brightness,Brightness,17,0.3137,not weak
+copy,V2,color_dist,Person-background colour distance,17,-0.1647,weak
+copy,V2,speed,Person speed (px/frame),17,-0.8754,not weak
+copy,V2,flow_mag_person,Flow magnitude on person (px/frame),17,-0.6915,not weak
+copy,V3,brightness,Brightness,22,-0.3288,not weak
+copy,V3,color_dist,Person-background colour distance,22,0.6272,not weak
+copy,V3,speed,Person speed (px/frame),22,-0.455,not weak
+copy,V3,flow_mag_person,Flow magnitude on person (px/frame),22,-0.3529,not weak
+flow,all,brightness,Brightness,74,0.3671,not weak
+flow,all,color_dist,Person-background colour distance,74,0.6488,not weak
+flow,all,speed,Person speed (px/frame),74,-0.4875,not weak
+flow,all,flow_mag_person,Flow magnitude on person (px/frame),74,0.0558,weak
+flow,C,brightness,Brightness,17,0.6977,not weak
+flow,C,color_dist,Person-background colour distance,17,0.2647,weak
+flow,C,speed,Person speed (px/frame),17,-0.7451,not weak
+flow,C,flow_mag_person,Flow magnitude on person (px/frame),17,-0.8211,not weak
+flow,V1,brightness,Brightness,18,0.0299,weak
+flow,V1,color_dist,Person-background colour distance,18,0.1228,weak
+flow,V1,speed,Person speed (px/frame),18,-0.8473,not weak
+flow,V1,flow_mag_person,Flow magnitude on person (px/frame),18,-0.6842,not weak
+flow,V2,brightness,Brightness,17,0.1496,weak
+flow,V2,color_dist,Person-background colour distance,17,-0.0687,weak
+flow,V2,speed,Person speed (px/frame),17,-0.8186,not weak
+flow,V2,flow_mag_person,Flow magnitude on person (px/frame),17,-0.4289,not weak
+flow,V3,brightness,Brightness,22,-0.1191,weak
+flow,V3,color_dist,Person-background colour distance,22,0.2931,weak
+flow,V3,speed,Person speed (px/frame),22,-0.2072,weak
+flow,V3,flow_mag_person,Flow magnitude on person (px/frame),22,-0.0649,weak
+flow_grabcut,all,brightness,Brightness,74,0.501,not weak
+flow_grabcut,all,color_dist,Person-background colour distance,74,0.6925,not weak
+flow_grabcut,all,speed,Person speed (px/frame),74,-0.422,not weak
+flow_grabcut,all,flow_mag_person,Flow magnitude on person (px/frame),74,0.1277,weak
+flow_grabcut,C,brightness,Brightness,17,0.5763,not weak
+flow_grabcut,C,color_dist,Person-background colour distance,17,0.3407,not weak
+flow_grabcut,C,speed,Person speed (px/frame),17,-0.8015,not weak
+flow_grabcut,C,flow_mag_person,Flow magnitude on person (px/frame),17,-0.7181,not weak
+flow_grabcut,V1,brightness,Brightness,18,-0.1393,weak
+flow_grabcut,V1,color_dist,Person-background colour distance,18,-0.0588,weak
+flow_grabcut,V1,speed,Person speed (px/frame),18,-0.5005,not weak
+flow_grabcut,V1,flow_mag_person,Flow magnitude on person (px/frame),18,-0.2693,weak
+flow_grabcut,V2,brightness,Brightness,17,0.4528,not weak
+flow_grabcut,V2,color_dist,Person-background colour distance,17,0.5423,not weak
+flow_grabcut,V2,speed,Person speed (px/frame),17,-0.011,weak
+flow_grabcut,V2,flow_mag_person,Flow magnitude on person (px/frame),17,0.0466,weak
+flow_grabcut,V3,brightness,Brightness,22,-0.0186,weak
+flow_grabcut,V3,color_dist,Person-background colour distance,22,0.3608,not weak
+flow_grabcut,V3,speed,Person speed (px/frame),22,-0.354,not weak
+flow_grabcut,V3,flow_mag_person,Flow magnitude on person (px/frame),22,-0.3337,not weak
+sam2,all,brightness,Brightness,74,0.7548,not weak
+sam2,all,color_dist,Person-background colour distance,74,0.6232,not weak
+sam2,all,speed,Person speed (px/frame),74,-0.3001,not weak
+sam2,all,flow_mag_person,Flow magnitude on person (px/frame),74,0.2023,weak
+sam2,C,brightness,Brightness,17,0.477,not weak
+sam2,C,color_dist,Person-background colour distance,17,0.4191,not weak
+sam2,C,speed,Person speed (px/frame),17,-0.1716,weak
+sam2,C,flow_mag_person,Flow magnitude on person (px/frame),17,-0.1936,weak
+sam2,V1,brightness,Brightness,18,0.2095,weak
+sam2,V1,color_dist,Person-background colour distance,18,0.3664,not weak
+sam2,V1,speed,Person speed (px/frame),18,-0.2528,weak
+sam2,V1,flow_mag_person,Flow magnitude on person (px/frame),18,-0.4985,not weak
+sam2,V2,brightness,Brightness,17,0.4255,not weak
+sam2,V2,color_dist,Person-background colour distance,17,0.2796,weak
+sam2,V2,speed,Person speed (px/frame),17,-0.3701,not weak
+sam2,V2,flow_mag_person,Flow magnitude on person (px/frame),17,-0.2304,weak
+sam2,V3,brightness,Brightness,22,0.1158,weak
+sam2,V3,color_dist,Person-background colour distance,22,0.2626,weak
+sam2,V3,speed,Person speed (px/frame),22,-0.1937,weak
+sam2,V3,flow_mag_person,Flow magnitude on person (px/frame),22,-0.1858,weak

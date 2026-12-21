@@ -105,8 +105,9 @@ Write `results/flow_magnitude.csv`: `video,frame,flow_mag_person,flow_mag_backgr
 - Look at every overlay: the colours match TP/FP/FN, and the J in the titles matches `scores.csv`.
 
 ## Done when
-- [ ] `results/flow_magnitude.csv` exists for all reference frames (except 0) of the 4 videos.
-- [ ] `correlation.csv`/`.md` and `figures/h8_scatter.png` exist.
-- [ ] Overlay figures for the 4 videos and `figures/overlay_grid.png` exist.
-- [ ] All three scripts run from the repo root without arguments.
+- [x] `results/flow_magnitude.csv` exists for all 74 reference frames (except 0) of the 4 videos.
+- [x] `results/tables/correlation.csv`/`.md` and `figures/h8_scatter.png` exist.
+- [x] Eight per-video overlay figures and `figures/overlay_grid.png` exist; the J labels match `scores.csv`.
+- [x] All three scripts run from the repo root without arguments.
+- [x] Figure method labels use the updated colour-blind-safe palette; TP/FP/FN overlay colours remain unchanged.
 - [ ] Code, tables and figures are committed (only your files).
