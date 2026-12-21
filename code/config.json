@@ -1,0 +1,15 @@
+{
+  "flow": {
+    "pyr_scale": 0.5,
+    "levels": 3,
+    "winsize": 9,
+    "iterations": 3,
+    "poly_n": 5,
+    "poly_sigma": 1.2
+  },
+  "grabcut": {
+    "band": 15,
+    "iterations": 3,
+    "roi_margin": 30
+  }
+}
