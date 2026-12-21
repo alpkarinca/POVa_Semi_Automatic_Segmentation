@@ -1,22 +1,6 @@
 \section{Related Work}
 \label{sec:related_work}
 
-Dense optical flow estimates apparent pixel motion between images; Farnebäck's
-polynomial-expansion method provides the motion field used by our classical
-tracker~\cite{farneback2003}. GrabCut combines colour models with iterative
-graph cuts to refine a foreground boundary from an initial segmentation
-\cite{rother2004grabcut}. Video object segmentation also includes learned
-approaches: OSVOS adapts an object-specific model from a first-frame
-annotation~\cite{caelles2017osvos}, while methods such as STM and XMem use
-spatiotemporal memory to propagate object information through a video
-\cite{oh2019stm,cheng2022xmem}. SAM~2 is a promptable model for image and video
-segmentation with memory across frames; we use its video predictor as a
-strong learned reference, not as a method tuned on our test
-videos~\cite{ravi2024sam2}.
+Dense optical flow estimates how every pixel moves between two images; we use Farnebäck's method, which approximates the neighbourhood of each pixel with a polynomial~\cite{farneback2003}. GrabCut separates a foreground object from the background with colour models and iterated graph cuts, starting from a rough initial segmentation~\cite{rother2004grabcut}. Video object segmentation has also been solved with learned models: OSVOS fine-tunes a network on the first annotated frame~\cite{caelles2017osvos}, and STM and XMem keep a memory of earlier frames to follow the object~\cite{oh2019stm,cheng2022xmem}. SAM~2 is a promptable model for images and videos that also uses a memory across frames~\cite{ravi2024sam2}; we use its video predictor as a strong learned reference and do not tune it on our videos.
 
-For video segmentation evaluation, DAVIS popularised region similarity
-$\mathcal{J}$ and contour accuracy $\mathcal{F}$ as complementary measures
-\cite{ponttuset2017davis}. We use these measures and additionally report
-$\mathcal{F}_2$, the same boundary measure with a stricter two-pixel tolerance,
-because the standard DAVIS tolerance is relatively large for the person in
-our 854-by-480 frames.
+To evaluate, we follow the DAVIS benchmark, which introduced region similarity $\mathcal{J}$ and contour accuracy $\mathcal{F}$~\cite{ponttuset2017davis}. We also report $\mathcal{F}_2$, the same boundary measure with a strict tolerance of two pixels, because the standard DAVIS tolerance is large for the person in our 854$\times$480 frames.

@@ -1,1 +1,83 @@
-% Alp: results section placeholder.
+% Results (Alp). Facts only; interpretation is in discussion.tex.
+% Numbers are copied from results/tables/*.md; per-interval values from docs/hypothesis_results.md.
+\section{Results}\label{sec:results}
+
+Here we only report what we measured; what it means is discussed in Section~\ref{sec:discussion}. The metrics and the two modes are defined in Section~\ref{sec:experiments}. All numbers come from the tables in \texttt{results/tables/}, which our scripts make from the predicted masks, so nothing was read off a plot by hand. For the region we show $\mathcal{J}$ and for the boundary mostly $\mathcal{F}_2$, because the official $\mathcal{F}$ is close to 1 for every reasonable mask of our small person.
+
+\subsection{How well does each method work?}\label{sec:results_how_much}
+
+Table~\ref{tab:summary} is our main result. In C, V1 and V3 the order is always Copy $<$ Flow Only $<$ Flow + GrabCut $<$ SAM~2. V2 is the exception: there Flow + GrabCut ($\mathcal{J}$ 0.04) is even below Flow Only (0.08). SAM~2 has the highest $\mathcal{J}$ and $\mathcal{F}$ in every video; its weakest video is also V2, where $\mathcal{J}$ is 0.88 and $\mathcal{F}_2$ falls to 0.71 (0.97--0.99 elsewhere).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Mean $\mathcal{J}$ in full tracking over the reference frames ($\mathcal{F}_2$ in brackets), from \texttt{results/tables/summary.md}.}
+  \label{tab:summary}
+  \begin{tabular}{lcccc}
+    \hline
+    Method & C (control) & V1 (camouflage) & V2 (low light) & V3 (acceleration) \\
+    \hline
+    Copy           & 0.00 (0.01) & 0.02 (0.01) & 0.04 (0.03) & 0.00 (0.00) \\
+    Flow Only      & 0.29 (0.18) & 0.20 (0.15) & 0.08 (0.08) & 0.19 (0.11) \\
+    Flow + GrabCut & 0.72 (0.72) & 0.71 (0.69) & 0.04 (0.02) & 0.74 (0.74) \\
+    SAM 2          & 0.96 (0.99) & 0.95 (0.98) & 0.88 (0.71) & 0.95 (0.97) \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Adding GrabCut to the flow helps a lot: in C it raises $\mathcal{J}$ by 0.42, $\mathcal{F}$ by 0.46 and $\mathcal{F}_2$ by 0.54, and in V1 and V3 $\mathcal{J}$ by 0.51 and 0.55. In V2 the gain is negative ($\mathcal{J}$ $-$0.04, $\mathcal{F}$ $-$0.16). Compared with C, Flow + GrabCut loses only 0.004 in $\mathcal{J}$ in V1, but 0.68 in V2; SAM~2 loses 0.01 in V1 and V3 and 0.08 in V2. Re-initialisation gives the same order: local $\mathcal{J}$ in C is 0.67 (Flow Only), 0.81 (Flow + GrabCut) and 0.96 (SAM~2), in V2 0.25, 0.33 and 0.89. So even with a fresh mask every 16 frames, the classical methods do not work in V2.
+
+\subsection{When is the person lost?}\label{sec:results_when}
+
+Table~\ref{tab:track_loss} gives the track loss, and Figure~\ref{fig:curves} the scores at every reference frame for C and V2 (V1 and V3 look very similar to C; their curves are in \texttt{figures/}). Copy is lost at the very first reference frame everywhere. Flow Only is lost early as well, and in C its $\mathcal{J}$ then goes down slowly, from 0.62 at frame 20 to about 0.19 at frames 220--240. Flow + GrabCut stays above 0.5 for most of C, V1 and V3, and then all three are lost at the same frame, 280 (9.33\,s). There its local $\mathcal{J}$ is still 0.69--0.74, so the error was collected over several intervals. In V2 the flow methods are lost at frame 16, where local and full $\mathcal{J}$ are the same (0.28 for Flow + GrabCut): the failure happens within the first interval. SAM~2 is never lost; its lowest $\mathcal{J}$ at any reference frame is 0.84 (V2).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Track loss: first reference frame with $\mathcal{J}<0.5$ in full tracking, time in seconds in brackets. Source: \texttt{results/tables/track\_loss.md}.}
+  \label{tab:track_loss}
+  \begin{tabular}{lcccc}
+    \hline
+    Method & C & V1 & V2 (24\,fps) & V3 \\
+    \hline
+    Copy           & 20 (0.67) & 20 (0.67) & 16 (0.67) & 20 (0.67) \\
+    Flow Only      & 40 (1.33) & 60 (2.00) & 16 (0.67) & 60 (2.00) \\
+    Flow + GrabCut & 280 (9.33) & 280 (9.33) & 16 (0.67) & 280 (9.33) \\
+    SAM 2          & never & never & never & never \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.49\linewidth]{../../figures/curves_C.png}\hfill
+  \includegraphics[width=0.49\linewidth]{../../figures/curves_V2.png}
+  \caption{$\mathcal{J}$ (top) and $\mathcal{F}_2$ (bottom) at every reference frame in C (left) and V2 (right). Lines: full tracking; hollow circles: local $\mathcal{J}$; dashed line: $\mathcal{J}=0.5$.}
+  \label{fig:curves}
+\end{figure}
+
+In V3 the reference frames are denser in the fast part (every 5--10 frames from frame 255), so these intervals are shorter than the 20-frame intervals before. Only when we compare intervals of the same length does the fast part lose more: for Flow Only, $1-$local $\mathcal{J}$ is 0.06 for the one slow 5-frame interval and 0.19 on average for the fast ones. In the fast part GrabCut also adds much less to local $\mathcal{J}$ than in the slow part (+0.02 vs +0.13). The per-interval values are in \texttt{docs/hypothesis\_results.md}.
+
+\subsection{What kind of errors do the methods make?}\label{sec:results_errors}
+
+Figure~\ref{fig:fp_fn} splits the errors of full tracking into false positives and false negatives. For Flow Only most of the error is FP in every video (77--93\,\% of the wrong pixels). Flow + GrabCut makes far fewer errors, mostly FP in C, V1 and V3 (72--89\,\%) but mostly FN in V2 (FP share 31\,\%). For Copy the two kinds are about equal (52--54\,\%), and SAM~2 makes at most about 700 FP and 500 FN pixels per frame (in V2). Figure~\ref{fig:overlay_grid} shows the masks at the track loss of Flow + GrabCut: in C, V1 and V3 its error looks the same, a band of FP behind the person along the tree line, while Flow Only spreads over the grass and the background. In V2 the classical masks have already slipped off the person.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../../figures/fp_fn.png}
+  \caption{Mean false-negative (dark) and false-positive (light) pixels per reference frame in full tracking; the label is the FP share. Source: \texttt{results/tables/errors.md}.}
+  \label{fig:fp_fn}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\linewidth]{../../figures/overlay_grid.png}
+  \caption{Full-tracking masks at the track loss of Flow + GrabCut (frame 280 in C, V1, V3; frame 16 in V2). Green: correct, red: FP, blue: FN. V2 is brightened $\times$3 for display only.}
+  \label{fig:overlay_grid}
+\end{figure}
+
+\subsection{Measurements, runtime and cost}\label{sec:results_measurements}
+
+In C, V1 and V3 the optical flow on the person is 0.96--1.07 times the real motion of the mask centre. In V2 it is only 1.63\,px/frame while the person moves 4.36\,px/frame: the flow sees 37\,\% of the motion. We also correlated local $\mathcal{J}$ with brightness, colour distance, speed and flow magnitude (Spearman, per video; pooling the videos mostly separates the dark V2 from the rest). The links we expected appear only for Flow + GrabCut in V2 (brightness $\rho=0.45$, colour distance $\rho=0.54$). The strongest link for the classical methods is with the speed of the person (Flow Only $\rho$ between $-0.75$ and $-0.85$ in C, V1 and V2). In every video the person stands almost still for 3--5 intervals, and in 7 of 8 method--video cases local $\mathcal{J}$ is higher there (Flow Only in C: 0.83 standing vs 0.62 walking). In V3 all correlations are weak. All values are in \texttt{results/tables/correlation.md}.
+
+Measured on the tracking step alone (re-initialisation runs, \texttt{results/tables/runtime.md}), the mean time per frame is 0.1\,ms for Copy, 85\,ms for Flow Only and 212\,ms for Flow + GrabCut on the CPU, and 819\,ms for SAM~2 on the GPU (MPS). In C, V1 and V3, SAM~2 needs 4.9--5.0 times the time of Flow + GrabCut for 0.21--0.24 more $\mathcal{J}$; in V2, 2.3 times the time for 0.84 more.

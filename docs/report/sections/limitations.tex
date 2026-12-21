@@ -1,1 +1,10 @@
-% Alp: limitations section placeholder.
+% Limitations (Alp). Source: "Notes for the report" in docs_plan_status/status_and_plan.md.
+\section{Limitations}\label{sec:limitations}
+
+\paragraph{Data.} Our conditions are weaker or less clean than planned: the camouflage in V1 is weak (colour distance 98 $\to$ 89), V2 is low light \emph{and} low contrast (24) at a different frame rate (24\,fps), and the acceleration in V3 is moderate (about 3 to 9\,px/frame). The camera was not fixed; the background drifts vertically by about 9 (C), 32 (V1), 14 (V2) and 20 (V3) pixels. C and V3 are shorter (11.5\,s and 10.6\,s) than the 12--15\,s in our proposal. Every frame was annotated by one person only, and the V2 masks are coarser because of the darkness.
+
+\paragraph{Evaluation.} The official boundary $\mathcal{F}$ saturates near 1 for our small person, so we rely on $\mathcal{F}_2$ for the boundary. In V3 the fast-part intervals are only 5--10 frames long, so they collect less drift and their local $\mathcal{J}$ is too high; this also weakens the V3 correlations. The fast part is also 10 of the 22 reference frames of V3, so the mean $\mathcal{J}$ of V3 gives it extra weight. Correlations that pool all videos mostly separate the dark V2 from the rest, so we only use the per-video values, which have only 17--22 points each.
+
+\paragraph{Method and calibration.} Both chosen parameters lie at the edge of our grid (window 9 is the smallest and band 15 the largest value we tried), so the true optimum may be outside it. The levels 3 and 5 gave identical results, because OpenCV stops adding pyramid levels once the image is smaller than about 32 pixels. The DAVIS calibration scores also include frame 0 (the input mask, always 1.0), so they are slightly too high; this does not change which setting was chosen. In V2, Flow + GrabCut falls back to the warped mask in 171 of 273 steps (from frame 103 on), so there it is effectively Flow Only.
+
+\paragraph{Runtime.} SAM~2 ran on the GPU (Apple MPS) and the classical methods on the CPU, so the times are not on equal hardware. The time of GrabCut depends on the mask size: in V2 it is 150\,ms/frame in full tracking (tiny mask) but 346\,ms/frame in re-initialisation, which is why we report re-initialisation times.

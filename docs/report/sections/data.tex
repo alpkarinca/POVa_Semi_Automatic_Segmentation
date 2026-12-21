@@ -1,13 +1,9 @@
 \section{Videos and Reference Data}
 \label{sec:data}
 
-The test set contains four recordings of the same person, resized to
-854-by-480 pixels. Frame extraction keeps each video's native frame rate and
-removes the first three seconds before the action and the final three seconds
-of extra recording. Table~\ref{tab:videos} summarises the resulting clips and
-reference masks.
+Our test set is four recordings of the same person walking, resized to 854$\times$480 pixels (the size of DAVIS 480p). We keep the native frame rate of each video, so no frame is repeated or dropped, and we cut away the first three seconds (before the walk starts) and the last three seconds (extra recording). Table~\ref{tab:videos} lists the resulting clips.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \small
 \caption{Test videos and manually annotated reference frames.}
@@ -24,25 +20,14 @@ V3 & Acceleration & 30 & 317 & 3.00--13.57 s & 23; denser late sampling \\
 \end{tabular}
 \end{table}
 
-Reference masks were drawn manually as polygons in CVAT with AI-assisted
-tools disabled. The masks are colour PNGs, with black for background and
-non-black pixels for the person. C and V1 were annotated every 20 frames;
-V2 was annotated every 16 frames, approximately 0.67 seconds at 24 FPS. V3
-was annotated every 20 frames through frame 240, then more densely around the
-acceleration (frames 245, 255, 260, 265, 270, 275, 280, 290, 300, and 310).
-The dataset contains 78 reference masks. Each frame was annotated by one
-person; an inter-annotator agreement check was not performed.
+We drew the reference masks by hand as polygons in CVAT, with the AI-assisted tools switched off, so that the reference does not depend on any model. C and V1 are annotated every 20 frames. V2 is annotated every 16 frames, which is the same 0.67\,s at 24\,fps. In V3 we annotated every 20 frames up to frame 240 and then more often around the acceleration (frames 245, 255, 260, 265, 270, 275, 280, 290, 300 and 310), to see the fast part in more detail. This gives 78 reference masks in total. Each frame was annotated by one of us only, so we could not check the agreement between annotators.
 
-The measured conditions are listed in Table~\ref{tab:video-properties}.
-Speed is the displacement of the reference-mask centre between annotated
-frames, expressed in pixels per video frame. Colour distance is the Lab
-distance between the mean person colour and the mean colour of a 15-pixel ring
-around the person. Brightness is the mean image intensity.
+Before running any method, we measured the videos (Table~\ref{tab:video-properties}). \emph{Speed} is how far the centre of the reference mask moves between annotated frames, in pixels per frame. \emph{Colour distance} is the Lab distance between the mean colour of the person and the mean colour of a 15-pixel ring around them. \emph{Brightness} is the mean grey value of the frame.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \small
-\caption{Measured properties of the four test videos, recorded before method evaluation.}
+\caption{Measured properties of the four test videos, measured before any method was run.}
 \label{tab:video-properties}
 \begin{tabular}{lrrr}
 \hline
@@ -56,8 +41,4 @@ V3 & 3.5 / 9.3 & 100 & 128 \\
 \end{tabular}
 \end{table}
 
-These measurements qualify the intended conditions: V1 is only weakly
-camouflaged relative to C, while V2 combines low illumination with the
-smallest person--background colour distance and a lower frame rate. V3 reaches
-about three times its initial walking speed. The camera also drifts slightly
-during recording, so the videos are not perfectly fixed-camera sequences.
+These numbers show the limits of our conditions. V1 is only a weak camouflage: the colour distance falls from 98 to 89. V2 is not only dark, it also has by far the smallest person--background colour distance and a lower frame rate. In V3 the person reaches about three times the starting speed. Finally, the camera was not perfectly fixed: the background drifts slowly during the recordings.

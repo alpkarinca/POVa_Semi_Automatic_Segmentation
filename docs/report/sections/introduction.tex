@@ -1,26 +1,8 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Video object segmentation assigns a foreground mask to a chosen object in each
-frame. This project studies a constrained, semi-automatic setting: given a
-manually drawn person mask $M_t$ in frame $I_t$, a tracker uses the next frame
-$I_{t+1}$ to predict $M_{t+1}$. The process is repeated recursively, so each
-prediction becomes the input to the next step. The central questions are where
-and why this frame-pair approach fails, and how its accuracy and computational
-cost compare with the video segmentation model SAM~2.
+In semi-automatic video segmentation, a person draws the mask of an object once, and the computer has to find the object in all the other frames. We study the simplest version of this: a \emph{frame-pair tracker}. It gets frame $I_t$, the person mask $M_t$ and the next frame $I_{t+1}$, and it predicts $M_{t+1}$. We apply it again and again, so every prediction becomes the input of the next step, starting from one manual mask in the first frame. Our questions are: \emph{where} and \emph{why} does such a tracker fail, and how much better (and slower) is a large learned model, SAM~2?
 
-We recorded four videos of the same person walking. The control video C
-provides the baseline. V1 uses clothing intended to blend into the background,
-challenging colour-based foreground separation; V2 is recorded in low light,
-challenging image-based motion estimation; and V3 includes an acceleration,
-challenging the small-displacement assumption of frame-to-frame motion
-estimation. Measurements made before testing show that V1 is a relatively weak
-camouflage case, while V2 is also a low-contrast case. These properties are
-reported rather than treated as controlled effects.
+To answer this, we recorded four videos of the same person walking. C is the control video. Each of the other three attacks one assumption of the classical methods: in V1 (camouflage) the clothes are close in colour to the background, which should hurt colour-based segmentation; V2 (low light) should hurt the optical flow, which needs good image gradients; and in V3 (acceleration) the person suddenly walks much faster, against the small-motion assumption of the flow. Before running anything we measured these videos, and they did not turn out exactly as planned: V1 is only a weak camouflage, and V2 is also very low in contrast. We report these properties instead of pretending the conditions are perfectly controlled.
 
-We compare copying the previous mask, optical-flow propagation alone, optical
-flow followed by GrabCut refinement, and SAM~2. The hypotheses and their
-decision rules were committed before the experiments
-(\texttt{7b43dd2}). DAVIS is used only to select the classical tracker
-parameters; all test results come from our four videos and their manually
-annotated reference masks.
+We compare four methods: copying the previous mask, optical flow alone, optical flow followed by GrabCut, and SAM~2. We wrote down our hypotheses and how we would judge them before the first experiment (git commit \texttt{7b43dd2}). The DAVIS dataset is used only to choose the parameters of the classical tracker; all results come from our four videos and our hand-drawn reference masks.
