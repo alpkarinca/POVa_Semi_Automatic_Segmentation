@@ -1,6 +1,13 @@
-# Task: Giulia: classical tracker and calibration code
+# Tasks: Giulia
 
-**Read [../shared_rules.md](../shared_rules.md) first.** All folder names, formats and function signatures come from there; follow them exactly. Alp works on SAM 2 and `evaluate.py` at the same time, so this task must not wait for or depend on his results.
+**Read [../shared_rules.md](../shared_rules.md) first.** All folder names, formats and function signatures come from there; follow them exactly. Alp works on his own task at the same time, so no task here waits for or depends on his results.
+
+- Task 1: classical tracker and calibration code: ✅ Completed
+- **Task 2: flow magnitude, correlation (H8), overlays (Phase 4): current task → [jump](#task-2-flow-magnitude-correlation-h8-overlays-phase-4)**
+
+---
+
+# Task 1: classical tracker and calibration code ✅ Completed
 
 Background: [docs/roadmap.md](../../docs/roadmap.md) (Phase 1) and [docs/Project Proposal - 18.11.26.pdf](../../docs/Project%20Proposal%20-%2018.11.26.pdf) (section 2, "Approach").
 
@@ -14,11 +21,11 @@ Background: [docs/roadmap.md](../../docs/roadmap.md) (Phase 1) and [docs/Project
 
 ## Steps
 
-### 0. Start the DAVIS download (in the background, first)
+### 0. Start the DAVIS download (in the background, first) ✅ Completed
 `code/download_davis.sh`: download and unzip DAVIS 2017 trainval 480p
 (`https://data.vision.ee.ethz.ch/csergi/share/davis/DAVIS-2017-trainval-480p.zip`, ~800 MB) into `data/DAVIS/`. `data/` is already git-ignored. Do not commit the data.
 
-### 1. `code/tracker.py`
+### 1. `code/tracker.py` ✅ Completed
 One function, `step(method, frame_t, mask_t, frame_t1, params) -> mask_t1` (signature in the shared rules):
 - **`copy`:** return `mask_t` unchanged.
 - **`flow`:** Farnebäck dense optical flow (`cv2.calcOpticalFlowFarneback`, on grayscale) and warp `mask_t` to frame t+1. Tip: compute the flow **backwards** (from t+1 to t) and use `cv2.remap` on the mask, so every pixel of t+1 gets a value (no holes). Threshold at 0.5.
@@ -32,19 +39,19 @@ One function, `step(method, frame_t, mask_t, frame_t1, params) -> mask_t1` (sign
   - ROI must be clipped to the image.
   - GrabCut raises an error, or returns an empty mask → return the warped mask.
 
-### 2. `code/config.json`
+### 2. `code/config.json` ✅ Completed
 Reasonable default values (example in the shared rules). They are replaced by the calibrated values later.
 
-### 3. `code/run_tracking.py`
+### 3. `code/run_tracking.py` ✅ Completed
 `python code/run_tracking.py <method> [--videos C V1 V2 V3]`:
 - Reads `code/config.json`.
 - **Full tracking** from `masks/<video>/00000.png` to the last frame, and **re-initialisation** from each reference mask to the next reference frame (exact definition and folders in the shared rules).
 - Writes PNGs to `results/<method>/full|reinit/...` and `results/<method>/runtime.csv` (time only the `step` calls, with `time.perf_counter`).
 
-### 4. `code/check_tracker.py` (test without `evaluate.py`)
+### 4. `code/check_tracker.py` (test without `evaluate.py`) ✅ Completed
 Run `flow` and `flow_grabcut` with the default config on the first ~60 frames of `C`, and save a few overlays (mask in colour over the frame) to a scratch folder. Look at them: the mask must follow the person, and GrabCut must not explode into the background. Also test the failure cases: empty input mask, and a mask touching the image border.
 
-### 5. `code/calibrate.py` (write it; run it later together with Alp)
+### 5. `code/calibrate.py` (write it; run it later together with Alp) ✅ Completed
 Calibration of the classical tracker on DAVIS, **not** on our videos.
 - Sequences: single-person ones, e.g. `hike`, `lucia`, `parkour`, `dance-twirl`, `breakdance`. Open each `Annotations/480p/<seq>/00000.png` and check which object id is the person (and that the sequence really has one person); write the ids in the script.
 - For each parameter setting: full tracking from frame 0 of each sequence, then mean J&F over all frames (use `j_score` and `f_score` from `evaluate.py`; `from evaluate import j_score, f_score`).
@@ -54,9 +61,52 @@ Calibration of the classical tracker on DAVIS, **not** on our videos.
 - Write all grid results to `results/calibration.csv` and the winner to `code/config.json`.
 - You cannot run this until Alp's `evaluate.py` exists. Check that it at least starts and loads the DAVIS sequences (you can test with a temporary dummy `j_score`, but do not commit an `evaluate.py`).
 
+## Done when ✅ Completed
+- [x] DAVIS is in `data/DAVIS/` (subset: `hike`, `lucia`, `parkour`, `dance-twirl`, `breakdance`).
+- [x] `tracker.py` works for all 3 methods and the failure cases; overlays look right (background trails / FP on later frames are reported, not tuned away).
+- [x] `run_tracking.py` has run `copy`, `flow`, `flow_grabcut` on all 4 videos (full + reinit) with the locked config, and the folder structure matches the shared rules.
+- [x] `calibrate.py` ran on DAVIS: flow winsize 9, levels 3; GrabCut band 15, iterations 3 → locked in `code/config.json`.
+- [x] Your files are committed, with the predicted PNGs and CSVs in `results/` (commit `52ac4af`).
+
+---
+
+# Task 2: flow magnitude, correlation (H8), overlays (Phase 4)
+
+Answers the measurement part of **why** from the roadmap (Phase 4) and makes the failure figures for Phase 5. Alp makes the tables, J/F2 curves and FP/FN analysis at the same time; nothing here needs his output.
+
+Read section 8 of the shared rules (output folders, names, colours, local J). Inputs: `results/<method>/scores.csv`, the predicted masks in `results/<method>/`, `results/measurements.csv` (brightness, colour distance, speed per reference frame), `code/config.json` (locked, do not change). Hypotheses: [docs/hypotheses.md](../../docs/hypotheses.md) (H5, H8).
+
+## Your files (only you edit these)
+- `code/flow_magnitude.py`
+- `code/correlation.py`
+- `code/overlays.py`
+- outputs: `results/flow_magnitude.csv`, `results/tables/correlation*`, `figures/h8_*.png`, `figures/overlay_*.png`
+
+## Steps
+
+### 1. `code/flow_magnitude.py`
+For every reference frame `f` except 0, of our 4 videos: Farnebäck flow between frame `f-1` and `f` with the **locked** flow parameters from `code/config.json` (same direction as the tracker: backward, from `f` to `f-1`), and its mean magnitude (px/frame) **inside the reference mask of `f`**. Also the mean magnitude in the background (outside the mask dilated by 15 px), to show camera drift.
+Write `results/flow_magnitude.csv`: `video,frame,flow_mag_person,flow_mag_background`.
+
+### 2. `code/correlation.py` (H8)
+- Join per reference frame: local J (re-init, at the interval's end frame) of each method + `brightness`, `color_dist`, `speed` from `results/measurements.csv` + `flow_mag_person` from step 1.
+- Spearman rank correlation between J and each measurement, per method, over all videos together (and per video where it makes sense, e.g. flow magnitude within V3). Write `results/tables/correlation.csv` and `.md` with the number of frames `n` next to every value; with ~75 points, say in the table which ones are weak (|ρ| < 0.3).
+- `figures/h8_scatter.png`: a grid, one row per measurement, one column per method; points coloured by video.
+- No SciPy needed: Spearman = Pearson correlation of the ranks (`np.argsort(np.argsort(x))`, ties are rare here).
+
+### 3. `code/overlays.py`
+- For each video, pick the frames automatically: the track-loss frame of Flow + GrabCut in full tracking (first reference frame with J < 0.5; for V2 that is frame 16), and one later reference frame.
+- `figures/overlay_<video>_<frame>.png`: 4 panels side by side (Copy, Flow Only, Flow + GrabCut, SAM 2), full-tracking masks on the frame with the overlay colours from the shared rules (TP green, FP red, FN blue), cropped around the person with some margin, the J of each panel in its title.
+- V2 is very dark: brighten only the displayed frame (e.g. `cv2.convertScaleAbs(img, alpha=3)`), and say so in the figure title.
+- Also one summary figure `figures/overlay_grid.png`: rows = videos, columns = methods, at each video's track-loss frame. This is the main failure figure for the poster.
+
+### 4. Check
+- `flow_mag_person` in V3 must be clearly higher after frame 255 than before (the acceleration). If not, something is wrong.
+- Look at every overlay: the colours match TP/FP/FN, and the J in the titles matches `scores.csv`.
+
 ## Done when
-- [ ] DAVIS is in `data/DAVIS/`.
-- [ ] `tracker.py` works for all 3 methods and the failure cases; overlays look right.
-- [ ] `run_tracking.py copy` has run on all 4 videos and the folder structure matches the shared rules exactly.
-- [ ] `calibrate.py` is written and loads DAVIS.
-- [ ] Your files are committed, with the predicted PNGs and CSVs in `results/` (not the DAVIS data).
+- [ ] `results/flow_magnitude.csv` exists for all reference frames (except 0) of the 4 videos.
+- [ ] `correlation.csv`/`.md` and `figures/h8_scatter.png` exist.
+- [ ] Overlay figures for the 4 videos and `figures/overlay_grid.png` exist.
+- [ ] All three scripts run from the repo root without arguments.
+- [ ] Code, tables and figures are committed (only your files).

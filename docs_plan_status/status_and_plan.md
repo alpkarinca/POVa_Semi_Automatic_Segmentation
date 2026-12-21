@@ -1,13 +1,13 @@
 # POVa: Our plan
 
-*Updated Monday, 21 December 2026, afternoon. Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
+*Updated Monday, 21 December 2026, evening. Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
 
 | Phase (roadmap) | Status |
 |---|---|
 | 1: Tracker and DAVIS calibration | ✅ Done |
 | 2: Data, reference masks, hypotheses | ✅ Done |
-| 3: Experiments (4 methods) | ✅ Full tracking and re-initialisation run locally for all 4 methods |
-| 4: Evaluation and analysis | ⏳ Per-method scores generated; combined analysis and plots remain |
+| 3: Experiments (4 methods) | ✅ Done |
+| 4: Evaluation and analysis | ⏳ Scores and measurements done; tables, curves, flow magnitude, correlation, overlays in progress |
 | 5: Report and poster | ❌ Not started |
 
 ---
@@ -39,54 +39,57 @@
 - [x] **Everything is on GitHub:** `alpkarinca/POVa_Semi_Automatic_Segmentation`.
 
 ### Parallel work split (21 Dec) ✅
-- [x] Work split into two independent tasks with shared rules: [tasks/shared_rules.md](../tasks/shared_rules.md), [tasks/alp/task.md](../tasks/alp/task.md) (SAM 2 + evaluation), [tasks/giulia/task.md](../tasks/giulia/task.md) (classical tracker + calibration code). DAVIS is used only for calibration; all experiments use our 4 videos and 78 masks.
-- [x] Shared rules require committing predicted masks (PNG) and CSVs; DAVIS, SAM 2 checkpoint and `__pycache__` are ignored.
+- [x] Work split into independent tasks with shared rules: [tasks/shared_rules.md](../tasks/shared_rules.md), [tasks/alp/task.md](../tasks/alp/task.md), [tasks/giulia/task.md](../tasks/giulia/task.md). DAVIS is used only for calibration; all experiments use our 4 videos and 78 masks.
+- [x] Predicted masks (PNG) and CSVs are committed to GitHub (~43 MB for all 4 methods); DAVIS, SAM 2 checkpoint and `__pycache__` are ignored.
 
-### Phase 1: evaluation code ✅
-- [x] **`code/evaluate.py`:** J, F (official DAVIS boundary measure, ~8 px tolerance), J&F, FP, FN, plus **F2** (same F with a strict 2 px tolerance). Self-test passes on all 78 masks.
+### Phase 1: evaluation code, tracker, calibration ✅
+- [x] **`code/evaluate.py`** (Alp): J, F (official DAVIS boundary measure, ~8 px tolerance), J&F, FP, FN, plus **F2** (same F with a strict 2 px tolerance). Self-test passes on all 78 masks.
+- [x] **DAVIS subset** (Giulia) downloaded to `data/DAVIS/` (git-ignored): `hike`, `lucia`, `parkour`, `dance-twirl`, `breakdance`.
+- [x] **Tracker** (Giulia): `code/tracker.py` with Copy Previous Mask, Flow Only (backward Farnebäck flow + `remap` of the mask), Flow + GrabCut (trimap band, ROI, GrabCut in the band) and the failure cases (empty mask, ROI clipped to the image, GrabCut error → warped mask). Runner `code/run_tracking.py`, visual and failure-case check `code/check_tracker.py`.
+- [x] **Calibration on DAVIS** (`code/calibrate.py`): 15 grid settings, 424 frames, in two stages (flow first, then GrabCut with the flow fixed). Full grid in `results/calibration.csv`.
+  - Best Flow: winsize 9, levels 3 (DAVIS J 0.315, F 0.363).
+  - Best Flow + GrabCut: band 15, iterations 3 (DAVIS J 0.548, F 0.528).
+- [x] **Parameters locked** in `code/config.json` and committed (`52ac4af`). Not tuned on our videos.
 
-### Phase 3: SAM 2 ✅
-- [x] **Installed** (Python 3.14, MPS, no venv needed; `~/sam2`, checkpoint `sam2.1_hiera_base_plus.pt`). Script: `code/install_sam2.sh`.
-- [x] **Full tracking + re-initialisation** on all 4 videos with `code/run_sam2.py`; masks in `results/sam2/`, scores in `results/sam2/scores.csv`, runtime in `results/sam2/runtime.csv`.
+### Phase 3: experiments ✅
+- [x] **SAM 2** (Alp) installed (Python 3.14, MPS, no venv needed; `~/sam2`, checkpoint `sam2.1_hiera_base_plus.pt`; `code/install_sam2.sh`), run with `code/run_sam2.py`.
+- [x] **Copy, Flow Only, Flow + GrabCut** (Giulia) run with `code/run_tracking.py` and the locked config.
+- [x] **Full tracking + re-initialisation + runtime** for all 4 methods on all 4 videos; masks in `results/<method>/full|reinit/<video>/`, scores in `results/<method>/scores.csv`, runtime in `results/<method>/runtime.csv`.
 
-  | Video | J (full) | F | F2 | J (re-init) | ms/frame (MPS) |
+  First look, full tracking (mean J over the reference frames / first reference frame with J < 0.5):
+
+  | Method | C | V1 | V2 | V3 | ms/frame |
   |---|---|---|---|---|---|
-  | C | 0.962 | 1.000 | 0.992 | 0.960 | 854 |
-  | V1 | 0.952 | 0.998 | 0.980 | 0.954 | 867 |
-  | V2 | 0.881 | 0.967 | 0.713 | 0.888 | 863 |
-  | V3 | 0.951 | 0.998 | 0.972 | 0.951 | 887 |
+  | Copy | 0.00 / 20 | 0.02 / 20 | 0.04 / 16 | 0.00 / 20 | 0.1 (CPU) |
+  | Flow Only | 0.30 / 40 | 0.20 / 60 | 0.08 / 16 | 0.19 / 60 | 75–118 (CPU) |
+  | Flow + GrabCut | 0.72 / 280 | 0.71 / 280 | 0.04 / 16 | 0.74 / 280 | 150–231 (CPU) |
+  | SAM 2 | 0.96 / never | 0.95 / never | 0.88 / never | 0.95 / never | 854–887 (MPS) |
 
-  SAM 2 never loses the person; full tracking ≈ re-init (no drift). Only V2 drops, mostly visible in F2.
+  - Flow Only's error is mostly **FP** (the mask grows into the background), not FN as H2(b) expected.
+  - Flow + GrabCut also grows slowly (FP); in C, V1 and V3 it crosses J = 0.5 around frame 280.
+  - In V2 both classical methods are lost at the first reference frame; GrabCut makes it worse.
+  - SAM 2 never loses the person; full ≈ re-init (no drift).
 
 ### Phase 4: per-frame measurements ✅
-- [x] **`code/measurements.py`** → `results/measurements.csv`: brightness, colour distance, speed on every reference frame. Same values as in [docs/hypotheses.md](../docs/hypotheses.md). Flow magnitude still to do (needs the calibrated flow).
+- [x] **`code/measurements.py`** (Alp) → `results/measurements.csv`: brightness, colour distance, speed on every reference frame. Same values as in [docs/hypotheses.md](../docs/hypotheses.md).
 
 ---
 
 ## 2. To do (in this order)
 
-### Phase 1: tracker and calibration
-- [x] **DAVIS subset** downloaded and extracted to `data/DAVIS/` (git-ignored): `hike`, `lucia`, `parkour`, `dance-twirl`, `breakdance`.
-- [x] **Tracker** (`code/tracker.py`, `code/run_tracking.py`, `code/calibrate.py`): Copy Previous Mask, Farnebäck flow, Flow + GrabCut, and the specified failure cases.
-- [x] **Calibration on DAVIS:** all 15 grid settings were scored over 424 frames. Best Flow: winsize 9, levels 3 (mean J=0.315, F=0.363, J&F=0.339). Best Flow + GrabCut: band 15, iterations 3 (mean J=0.548, F=0.528, J&F=0.538). Full grid: `results/calibration.csv`.
-- [x] **Lock parameters locally** in `code/config.json`: flow winsize=9, levels=3; GrabCut band=15, iterations=3. Do not tune these on our videos.
-- [x] **Visual/failure-case check** (`code/check_tracker.py`): empty masks and border ROI pass. Calibrated overlays on C follow the person, but show background trails/false positives on later frames; keep the DAVIS-calibrated parameters locked and report/analyse this behaviour rather than tuning on our videos.
-
-### Phase 3: experiments
-- [x] **Full tracking + re-initialisation + runtime** for `copy`, `flow`, `flow_grabcut` with the locked config (`code/run_tracking.py`); `code/evaluate.py` was run on each. SAM 2 was already completed.
-- [x] **Predicted masks and scores generated locally** under `results/<method>/`; each classical method has `runtime.csv` and `scores.csv`. Only calibrated flow results are retained for the full experiments.
-- [x] **Commit** Giulia's code, locked config, calibration CSV, predicted PNGs, runtime CSVs and score CSVs.
-
-### Phase 4: evaluation and analysis
-- [ ] **How much:** combine the per-method score CSVs into a method × video table of mean J, F, F2 and J&F; make per-frame J curves.
-- [ ] **When:** the first reference frame with J < 0.5 in full tracking = moment of track loss. Compare with re-initialisation to see if the loss is gradual or sudden.
-- [ ] **Why:** FP vs FN for Flow Only and Flow + GrabCut. Per-frame colour similarity, brightness (done) and flow magnitude (after calibration), compared with the J drops.
-- [ ] **SAM 2 cost:** accuracy gap vs ms/frame gap.
+### Phase 4: evaluation and analysis (split: [Alp](../tasks/alp/task.md) · [Giulia](../tasks/giulia/task.md), task 2)
+- [ ] **How much** (Alp): method × video table of mean J, F, F2, J&F (full and re-init); per-frame J and F2 curves.
+- [ ] **When** (Alp): first reference frame with J < 0.5 in full tracking = track loss; full vs re-init to see gradual drift vs sudden loss.
+- [ ] **Why, errors** (Alp): FP vs FN per method and video.
+- [ ] **Why, measurements** (Giulia): per-frame flow magnitude with the locked flow; correlation of J with brightness, colour distance, speed and flow magnitude (H8).
+- [ ] **SAM 2 cost** (Alp): accuracy gap vs ms/frame gap.
+- [ ] **Overlays** (Giulia): failed frames, 4 methods side by side.
 
 ### Phase 5: deliverables
 - [ ] **Hypotheses:** go through H1–H8 one by one: confirmed / rejected / could not be tested.
-- [ ] **Figures:** overlays of failed frames side by side, J curves.
+- [ ] **Figures:** overlays of failed frames side by side, J curves (made by the Phase 4 scripts).
 - [ ] **Report, poster, README** (installation, order of running, folder structure) and **zip**. Check the size limit: videos are 133 MB and frames ~250 MB; the frames can be regenerated with the script.
+- [ ] **Git history:** remove the old `Co-Authored-By` trailers (Claude, Copilot) with a force push, when both of us have pushed everything.
 
 ---
 
@@ -95,24 +98,23 @@
 | Day | Plan | Status |
 |---|---|---|
 | Sunday, 20 Dec | Annotations and hypotheses | ✅ Annotations on Sunday; hypotheses committed Monday 11:30, before any experiment |
-| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Calibration, tracking runs and commits done; analysis and plots remain |
+| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Code, calibration, all experiments · ⏳ tables, curves, overlays |
 | Tuesday, 22 Dec | Analysis write-up, report, poster, README, zip | Phase 5 |
 
 ### Today (Monday)
-| Step | Task | Running in the background |
+| Step | Task | Status |
 |---|---|---|
-| 1 | ✅ Evaluation code (Alp) · ✅ tracker (Giulia) | ✅ DAVIS subset, ✅ SAM 2 |
-| 2 | ✅ Copy, Flow Only, Flow + GrabCut · ✅ SAM 2 runs and measurements | |
-| 3 | ✅ DAVIS calibration → parameters locked locally | Calibration grid |
-| 4 | ✅ Full tracking + re-initialisation for the 3 classical methods, ms/frame | ✅ SAM 2 runs |
-| 5 | Tables, J curves, flow-magnitude analysis | |
-| Evening | **Checkpoint:** all tables and curves ready? Make the figures with a script, so Tuesday is only writing | |
+| 1 | Evaluation code (Alp) · tracker (Giulia) | ✅ |
+| 2 | SAM 2 runs, measurements (Alp) · Copy, Flow Only, Flow + GrabCut (Giulia) | ✅ |
+| 3 | DAVIS calibration → lock the parameters → commit | ✅ |
+| 4 | Full tracking + re-initialisation for all methods, ms/frame | ✅ |
+| 5 | Tables, curves, FP/FN (Alp) · flow magnitude, correlation, overlays (Giulia) | ⏳ |
+| Evening | **Checkpoint:** all tables and curves ready? Figures are made by scripts, so Tuesday is only writing | |
 
 ### If we fall behind (cut in this order)
-1. Fewer DAVIS sequences (2–3) and a smaller grid.
-2. Physical measurements and correlation (H8) → Tuesday morning.
-3. Re-initialisation only for Flow Only and Flow + GrabCut.
-4. **Never cut:** full tracking with all 4 methods, the J/F table, the per-frame J curves.
+1. Correlation (H8) → Tuesday morning.
+2. Overlays for fewer frames (one per video).
+3. **Never cut:** the J/F table and the per-frame J curves.
 
 ---
 
@@ -127,3 +129,5 @@ Things that differ from the proposal or roadmap; we mention them as limitations:
 - **Inter-annotator check:** Not done. Each frame was annotated by one person.
 - **F saturates:** the official DAVIS F tolerance (~8 px at 480p) is large for our person (~50 px wide), so F is ≈ 1 for good masks. We also report **F2** (2 px tolerance), which separates boundary quality better (SAM 2: F 0.97 vs F2 0.71 in V2).
 - **SAM 2 runtime:** measured on Apple MPS (M5), the classical methods on CPU, so the runtime comparison is not on equal hardware.
+- **Calibration grid:** `levels` 3 and 5 give identical results, because OpenCV's Farnebäck stops adding pyramid levels when the image gets smaller than ~32 px (at 480p with `pyr_scale` 0.5 that is after 3 levels). So the levels dimension of the grid had in effect only one value. Also, both chosen values are at the edge of the grid (winsize 9 = smallest tried, band 15 = largest tried), so the true optimum may lie outside it. We keep the locked values and do not extend the grid.
+- **Calibration vs our videos:** the calibrated tracker is much better on our videos than on DAVIS (Flow + GrabCut J 0.72 on C vs 0.55 on DAVIS), because DAVIS has faster, more complex motion.

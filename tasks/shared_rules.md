@@ -85,8 +85,28 @@ method,mode,video,start,frame,J,F,JF,FP,FN,F2
 - Commit messages in English, no AI attribution lines.
 - Parameters are locked after calibration; after that `code/config.json` is not changed.
 
-## 7. When both tasks are done (together)
-1. Run `code/calibrate.py` on DAVIS (it uses Alp's `evaluate.py`) → lock `code/config.json` → commit.
-2. `code/run_tracking.py` with `copy`, `flow`, `flow_grabcut` on our 4 videos (full + reinit).
-3. `code/evaluate.py` on the 3 classical methods. SAM 2 is already done at this point.
-4. Tables and J curves (Phase 4).
+## 7. Task 1 joint step ✅ Completed
+Calibration on DAVIS → `code/config.json` locked (`52ac4af`) → `copy`, `flow`, `flow_grabcut` run and evaluated. SAM 2 was done before. All four methods now have `results/<method>/scores.csv` and `runtime.csv`.
+
+## 8. Task 2 (Phase 4: analysis): shared rules
+Both tasks only **read** the existing results (`results/<method>/scores.csv`, `runtime.csv`, masks, `results/measurements.csv`). Nobody re-runs a method or changes `scores.csv`, `evaluate.py`, `tracker.py` or `config.json`.
+
+**Output folders**
+| What | Where |
+|---|---|
+| Tables (CSV, plus a Markdown copy to paste into the report) | `results/tables/` |
+| Figures (PNG, 200 dpi) | `figures/` |
+
+**Names and colours** (the same in every table and figure)
+| Method id | Display name | Colour |
+|---|---|---|
+| `copy` | Copy | `#9e9e9e` (grey) |
+| `flow` | Flow Only | `#1f77b4` (blue) |
+| `flow_grabcut` | Flow + GrabCut | `#ff7f0e` (orange) |
+| `sam2` | SAM 2 | `#2ca02c` (green) |
+
+- Order: always Copy, Flow Only, Flow + GrabCut, SAM 2; videos always C, V1, V2, V3. Video labels: "C (control)", "V1 (camouflage)", "V2 (low light)", "V3 (acceleration)".
+- Overlay colours on a frame: true positive green, false positive red, false negative blue.
+- **Track loss** = the first reference frame (full tracking) with J < 0.5; "never" if there is none.
+- **Local J** = J from re-initialisation (one value per interval, at its end frame). Use it when a per-frame measurement is compared with J, because full-tracking J also carries errors from earlier frames.
+- Each script runs from the repo root with no arguments and rebuilds all its outputs.
