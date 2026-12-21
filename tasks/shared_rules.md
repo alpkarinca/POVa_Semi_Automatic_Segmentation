@@ -36,7 +36,7 @@ Method names (used in folder names and CSVs): `copy`, `flow`, `flow_grabcut`, `s
 
 - Predicted masks: **single-channel PNG, 0 = background, 255 = person**, same name as the frame (`00137.png`), same size as the frame (854×480).
 - Every frame in the range gets a PNG, also when the mask is empty (then all zeros).
-- Predicted PNGs are git-ignored (`results/**/*.png`). CSVs are committed.
+- Predicted PNGs **and** CSVs are committed (all masks together are ~40 MB), so both of us can make figures without re-running anything.
 
 ## 4. Runtime
 `results/<method>/runtime.csv`, one row per video and experiment:

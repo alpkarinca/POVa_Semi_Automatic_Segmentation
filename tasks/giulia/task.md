@@ -59,4 +59,4 @@ Calibration of the classical tracker on DAVIS, **not** on our videos.
 - [ ] `tracker.py` works for all 3 methods and the failure cases; overlays look right.
 - [ ] `run_tracking.py copy` has run on all 4 videos and the folder structure matches the shared rules exactly.
 - [ ] `calibrate.py` is written and loads DAVIS.
-- [ ] Your files are committed (not the PNGs, not the data).
+- [ ] Your files are committed, with the predicted PNGs and CSVs in `results/` (not the DAVIS data).

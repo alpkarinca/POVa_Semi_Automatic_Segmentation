@@ -49,4 +49,4 @@ Write `results/measurements.csv`: `video,frame,brightness,color_dist,speed`. (Fl
 - [ ] `evaluate.py` passes the tests above and has exactly the interface from the shared rules.
 - [ ] SAM 2 full + reinit is done for all 4 videos, with `scores.csv` and `runtime.csv`.
 - [ ] (optional) `measurements.csv`.
-- [ ] Your files and the CSVs are committed (not the PNGs, not the checkpoint).
+- [ ] Your files, the predicted PNGs and the CSVs are committed (not the checkpoint).
