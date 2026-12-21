@@ -5,11 +5,15 @@ Metrics (DAVIS 2017, Pont-Tuset et al.):
   F  = boundary F-measure, boundary tolerance bound_th = 0.008 x image diagonal
   JF = (J + F) / 2
   FP / FN = pixel counts (pred & ~gt, ~pred & gt)
+  F2 = the same boundary F-measure with a strict 2 px tolerance. The official
+       tolerance (~8 px at 854x480) is large compared with our person (~50 px
+       wide), so F saturates near 1; F2 separates boundary quality better.
+       Reported in addition to F, not instead of it.
 
 Usage (from the repo root):
   python code/evaluate.py results/<method>
 writes results/<method>/scores.csv with columns
-  method,mode,video,start,frame,J,F,JF,FP,FN
+  method,mode,video,start,frame,J,F,JF,FP,FN,F2
 
 Only reference frames are evaluated, never frame 0 and never the start
 frame of a re-initialisation interval (those are inputs, not predictions).
@@ -26,6 +30,7 @@ import numpy as np
 MASKS_DIR = "masks"
 VIDEOS = ["C", "V1", "V2", "V3"]
 BOUND_TH = 0.008
+STRICT_PX = 2          # tolerance of F2, in pixels
 
 
 # ---------------------------------------------------------------- metrics
@@ -133,8 +138,10 @@ def score_row(method, mode, video, start, frame, pred_dir):
     j = j_score(pred, gt)
     f = f_score(pred, gt)
     fp, fn = fp_fn(pred, gt)
+    f2 = f_score(pred, gt, bound_th=STRICT_PX)
     return dict(method=method, mode=mode, video=video, start=start, frame=frame,
-                J=round(j, 5), F=round(f, 5), JF=round((j + f) / 2, 5), FP=fp, FN=fn)
+                J=round(j, 5), F=round(f, 5), JF=round((j + f) / 2, 5), FP=fp, FN=fn,
+                F2=round(f2, 5))
 
 
 def evaluate_method(method_dir):
@@ -159,7 +166,7 @@ def evaluate_method(method_dir):
 
 
 def write_csv(rows, path):
-    fields = ["method", "mode", "video", "start", "frame", "J", "F", "JF", "FP", "FN"]
+    fields = ["method", "mode", "video", "start", "frame", "J", "F", "JF", "FP", "FN", "F2"]
     with open(path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
@@ -167,13 +174,14 @@ def write_csv(rows, path):
 
 
 def print_summary(rows):
-    print(f"{'mode':7s} {'video':5s} {'n':>3s} {'J':>6s} {'F':>6s} {'J&F':>6s}")
+    print(f"{'mode':7s} {'video':5s} {'n':>3s} {'J':>6s} {'F':>6s} {'J&F':>6s} {'F2':>6s}")
     keys = sorted({(r["mode"], r["video"]) for r in rows}, key=lambda k: (k[0], VIDEOS.index(k[1])))
     for mode, video in keys:
         sel = [r for r in rows if r["mode"] == mode and r["video"] == video]
         j = np.mean([r["J"] for r in sel])
         f = np.mean([r["F"] for r in sel])
-        print(f"{mode:7s} {video:5s} {len(sel):3d} {j:6.3f} {f:6.3f} {(j + f) / 2:6.3f}")
+        f2 = np.mean([r["F2"] for r in sel])
+        print(f"{mode:7s} {video:5s} {len(sel):3d} {j:6.3f} {f:6.3f} {(j + f) / 2:6.3f} {f2:6.3f}")
 
 
 # ---------------------------------------------------------------- self-test
@@ -195,6 +203,9 @@ def self_test():
     assert f_score(shifted, gt) == 1.0 and j_score(shifted, gt) < 1.0
     # a shift by 30 px is outside the tolerance -> F clearly lower
     assert f_score(np.roll(gt, 30, axis=1), gt) < 0.5
+    # strict F2: 2 px shift still inside, 5 px shift clearly penalised
+    assert f_score(shifted, gt, bound_th=STRICT_PX) == 1.0
+    assert f_score(np.roll(gt, 5, axis=1), gt, bound_th=STRICT_PX) < f_score(np.roll(gt, 5, axis=1), gt)
     print("self-test passed")
 
 

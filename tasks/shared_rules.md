@@ -73,8 +73,9 @@ def fp_fn(pred, gt) -> tuple[int, int]    # pixel counts: pred & ~gt, ~pred & gt
 ```
 Command line: `python code/evaluate.py results/<method>` evaluates `full` and `reinit` for every video against `masks/` and writes `results/<method>/scores.csv`:
 ```
-method,mode,video,start,frame,J,F,JF,FP,FN
+method,mode,video,start,frame,J,F,JF,FP,FN,F2
 ```
+- `F2` = the same boundary F with a strict 2 px tolerance (`f_score(pred, gt, bound_th=2)`). The official F (~8 px) saturates near 1 for our small person, so we report F2 too. Calibration uses the official J and F.
 - Evaluated frames: reference frames only, **never frame `00000`** and never the `start` frame of a re-init interval (those are the input).
 - For `full`, `start` = 0.
 

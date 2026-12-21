@@ -1,0 +1,9 @@
+video,mode,n_frames,ms_per_frame
+C,full,343,853.85
+C,reinit,340,829.92
+V1,full,373,866.66
+V1,reinit,360,839.41
+V2,full,273,863.14
+V2,reinit,272,804.09
+V3,full,316,886.67
+V3,reinit,310,803.38
