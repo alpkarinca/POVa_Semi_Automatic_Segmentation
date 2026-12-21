@@ -7,7 +7,7 @@
 | 1: Tracker and DAVIS calibration | ✅ Done |
 | 2: Data, reference masks, hypotheses | ✅ Done |
 | 3: Experiments (4 methods) | ✅ Done |
-| 4: Evaluation and analysis | ⏳ Scores and measurements done; tables, curves, flow magnitude, correlation, overlays in progress |
+| 4: Evaluation and analysis | ⏳ Tables and curves done (Alp); flow magnitude, correlation, overlays (Giulia) |
 | 5: Report and poster | ❌ Not started |
 
 ---
@@ -73,16 +73,29 @@
 ### Phase 4: per-frame measurements ✅
 - [x] **`code/measurements.py`** (Alp) → `results/measurements.csv`: brightness, colour distance, speed on every reference frame. Same values as in [docs/hypotheses.md](../docs/hypotheses.md).
 
+### Phase 4: tables and curves (Alp) ✅
+- [x] **`code/make_tables.py`** → `results/tables/` (CSV + Markdown):
+  - **How much:** `summary` (mean J, F, F2, J&F per method × video, full and re-init; compact report table; GrabCut gain for H2(c); drop vs C for H3/H4/H6(b)).
+  - **When:** `track_loss` (first reference frame with J < 0.5, time in s, and the local re-init J at that frame: high local J = gradual drift, low local J = sudden local loss).
+  - **Why, errors:** `errors` (mean FP, FN, FP share).
+  - **SAM 2 cost:** `runtime` (re-init ms/frame as main column) and `cost` (J gap vs time ratio).
+- [x] **`code/plot_curves.py`** → `figures/`: `curves_<video>.png` (J and F2 per reference frame, full = line, re-init = hollow markers), `fp_fn.png`, `cost.png`.
+- [x] **Method colours** changed to a colour-blind safe set (validated, worst pair ΔE 12.6): Flow Only `#257de0`, Flow + GrabCut `#f47230`, SAM 2 `#00b894`, Copy `#9e9e9e` ([shared rules](../tasks/shared_rules.md), section 8).
+- Findings, first look (the hypotheses are judged in Phase 5):
+  - Flow + GrabCut loses C, V1, V3 at frame 280 with local J still 0.69–0.74 → **gradual drift**; V2 is a **sudden** loss at frame 16 (local J = full J = 0.28).
+  - Flow Only's error is mostly **FP** (77–93 % in full tracking), the opposite of H2(b); it is lost at frame 40 in C (H2(a) expected J > 0.5 most of the video).
+  - GrabCut gain in C: ΔJ +0.42, ΔF2 +0.54 (bigger on the boundary, as H2(c) says).
+  - J(C) − J(V1) for Flow + GrabCut is 0.004 → by our own rule H3 **could not be tested** (V1 too easy).
+  - Flow Only is lost at frame 60 in V3, long before the fast part (H5(b) expected the loss inside it).
+  - Runtime order Copy 0.1 < Flow Only 85 < Flow + GrabCut 212 < SAM 2 819 ms/frame (re-init means), as H7 says.
+
 ---
 
 ## 2. To do (in this order)
 
 ### Phase 4: evaluation and analysis (split: [Alp](../tasks/alp/task.md) · [Giulia](../tasks/giulia/task.md), task 2)
-- [ ] **How much** (Alp): method × video table of mean J, F, F2, J&F (full and re-init); per-frame J and F2 curves.
-- [ ] **When** (Alp): first reference frame with J < 0.5 in full tracking = track loss; full vs re-init to see gradual drift vs sudden loss.
-- [ ] **Why, errors** (Alp): FP vs FN per method and video.
+- [x] **How much, When, Why (errors), SAM 2 cost** (Alp): done, see section 1.
 - [ ] **Why, measurements** (Giulia): per-frame flow magnitude with the locked flow; correlation of J with brightness, colour distance, speed and flow magnitude (H8).
-- [ ] **SAM 2 cost** (Alp): accuracy gap vs ms/frame gap.
 - [ ] **Overlays** (Giulia): failed frames, 4 methods side by side.
 
 ### Phase 5: deliverables
@@ -108,7 +121,7 @@
 | 2 | SAM 2 runs, measurements (Alp) · Copy, Flow Only, Flow + GrabCut (Giulia) | ✅ |
 | 3 | DAVIS calibration → lock the parameters → commit | ✅ |
 | 4 | Full tracking + re-initialisation for all methods, ms/frame | ✅ |
-| 5 | Tables, curves, FP/FN (Alp) · flow magnitude, correlation, overlays (Giulia) | ⏳ |
+| 5 | ✅ Tables, curves, FP/FN (Alp) · ⏳ flow magnitude, correlation, overlays (Giulia) | ⏳ |
 | Evening | **Checkpoint:** all tables and curves ready? Figures are made by scripts, so Tuesday is only writing | |
 
 ### If we fall behind (cut in this order)
@@ -133,4 +146,6 @@ Things that differ from the proposal or roadmap; we mention them as limitations:
 - **Calibration vs our videos:** the calibrated tracker is much better on our videos than on DAVIS (Flow + GrabCut J 0.72 on C vs 0.55 on DAVIS), because DAVIS has faster, more complex motion.
 - **V2, Flow + GrabCut falls back to Flow Only:** after the track is lost (frame 16) the mask shrinks; from frame 103 on, the eroded mask (31 px kernel, band 15) is empty, so the tracker skips GrabCut and returns the warped mask (failure case "no sure foreground"). This happens in 171 of 273 steps in V2, and never in C, V1, V3. So in the second half of V2, "Flow + GrabCut" results are in fact Flow Only results. It is a consequence of the loss, not its cause.
 - **Runtime depends on mask size:** Flow + GrabCut in V2 takes 150 ms/frame in full tracking but 345 ms/frame in re-init, because in full tracking the mask is tiny (and GrabCut is skipped). For the runtime comparison (H7) we use the **re-init** times, where the mask always has a realistic size.
+- **V3 re-init intervals have different lengths:** in the fast part the intervals are 5–10 frames, in the slow part 20 frames. A short interval accumulates less drift, so the local J of the fast part is artificially high. H5(c) compares exactly these, so read as is it would mislead: compare the J loss per frame instead of per interval, or report this as a limitation.
+- **V3 mean J gives extra weight to the fast part:** 10 of its 22 reference frames are in the fast part (frame ≥ 255). So comparing the mean J of C and V3 (the drop table for H3/H5) is not fully fair; say so in the report.
 - **Calibration scores include frame 0:** `calibrate.py` also averages frame 0 (the input mask compared with itself, always 1.0). This adds the same amount to every grid setting, so it does not change the chosen parameters, but the DAVIS J/F values in `results/calibration.csv` are slightly too high.

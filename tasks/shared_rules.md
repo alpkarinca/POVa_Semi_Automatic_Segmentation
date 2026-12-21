@@ -97,13 +97,13 @@ Both tasks only **read** the existing results (`results/<method>/scores.csv`, `r
 | Tables (CSV, plus a Markdown copy to paste into the report) | `results/tables/` |
 | Figures (PNG, 200 dpi) | `figures/` |
 
-**Names and colours** (the same in every table and figure)
+**Names and colours** (the same in every table and figure; colour-blind safe, checked with a CVD validator: worst pair ΔE 12.6)
 | Method id | Display name | Colour |
 |---|---|---|
 | `copy` | Copy | `#9e9e9e` (grey) |
-| `flow` | Flow Only | `#1f77b4` (blue) |
-| `flow_grabcut` | Flow + GrabCut | `#ff7f0e` (orange) |
-| `sam2` | SAM 2 | `#2ca02c` (green) |
+| `flow` | Flow Only | `#257de0` (blue) |
+| `flow_grabcut` | Flow + GrabCut | `#f47230` (orange) |
+| `sam2` | SAM 2 | `#00b894` (aqua) |
 
 - Order: always Copy, Flow Only, Flow + GrabCut, SAM 2; videos always C, V1, V2, V3. Video labels: "C (control)", "V1 (camouflage)", "V2 (low light)", "V3 (acceleration)".
 - Overlay colours on a frame: true positive green, false positive red, false negative blue.

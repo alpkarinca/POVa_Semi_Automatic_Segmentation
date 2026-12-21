@@ -3,7 +3,7 @@
 **Read [../shared_rules.md](../shared_rules.md) first.** All folder names, formats and function signatures come from there; follow them exactly. Giulia works on her own task at the same time, so no task here waits for or depends on her results.
 
 - Task 1: SAM 2 and evaluation: ✅ Completed
-- **Task 2: tables, curves, error analysis (Phase 4): current task → [jump](#task-2-tables-curves-error-analysis-phase-4)**
+- Task 2: tables, curves, error analysis (Phase 4): ✅ Completed
 
 ---
 
@@ -69,7 +69,7 @@ Write `results/measurements.csv`: `video,frame,brightness,color_dist,speed`. (Fl
 
 ---
 
-# Task 2: tables, curves, error analysis (Phase 4)
+# Task 2: tables, curves, error analysis (Phase 4) ✅ Completed
 
 Answers the **how much**, **when** and the error part of **why** from the roadmap (Phase 4), and the SAM 2 cost. Giulia does the per-frame measurements, correlation (H8) and overlays at the same time; nothing here needs her output.
 
@@ -82,7 +82,7 @@ Read section 8 of the shared rules (output folders, names, colours, track loss, 
 
 ## Steps
 
-### 1. `code/make_tables.py`
+### 1. `code/make_tables.py` ✅ Completed
 Writes CSV + Markdown (`.md`) of each table to `results/tables/`:
 - **`summary`**: for every method × video × mode (`full`, `reinit`): mean J, F, F2, J&F over the evaluated reference frames. Also a compact report version: rows = methods, columns = videos, cells = mean J (full) with F2 in brackets. (H2, H3, H4, H6)
 - **`track_loss`**: method × video: track-loss frame in full tracking (frame number and time in seconds, using fps 30 / V2 24), "never" if not lost. (H1, H2(a), H4(b), H5(b))
@@ -90,18 +90,18 @@ Writes CSV + Markdown (`.md`) of each table to `results/tables/`:
 - **`runtime`**: method × video: ms/frame from **re-init** (main column; in full tracking the mask can shrink and GrabCut is skipped, see the notes in the plan) and from full (extra column), and per method the mean; plus the device (CPU / MPS). (H7)
 - **`cost`**: per video: J(SAM 2) − J(Flow + GrabCut) and ms(SAM 2) / ms(Flow + GrabCut), with re-init ms/frame. (H6, H7)
 
-### 2. `code/plot_curves.py`
+### 2. `code/plot_curves.py` ✅ Completed
 Before writing the plotting code, follow the dataviz skill if your AI has one.
 - **`figures/curves_<video>.png`** (one per video): two panels stacked, J (top) and F2 (bottom) over frame number. Each method: full tracking as a line with markers at the reference frames, local J from re-init as unconnected markers of the same colour. A dashed line at J = 0.5. For V3, shade the fast part (frames ≥ 255).
 - **`figures/fp_fn.png`**: per video, stacked bars of mean FP and FN (full tracking) for the 4 methods.
 - **`figures/cost.png`**: mean J (full, over all videos) vs ms/frame (log x-axis), one point per method, labelled.
 
-### 3. Check
+### 3. Check ✅ Completed
 - The numbers in the tables match the quick summary in [docs_plan_status/status_and_plan.md](../../docs_plan_status/status_and_plan.md) (Phase 3 table).
 - Look at every figure once: legend readable, colours as in the shared rules, nothing cut off.
 
-## Done when
-- [ ] `make_tables.py` writes all 5 tables (CSV + MD).
-- [ ] `plot_curves.py` writes the 4 curve figures, `fp_fn.png` and `cost.png`.
-- [ ] Both scripts run from the repo root without arguments.
-- [ ] Code, tables and figures are committed (only your files).
+## Done when ✅ Completed
+- [x] `make_tables.py` writes all 5 tables (CSV + MD). Extra, from the roadmap: local J at the track-loss frame (drift vs sudden loss), GrabCut gain (H2c) and drop vs C (H3) in `summary.md`.
+- [x] `plot_curves.py` writes the 4 curve figures, `fp_fn.png` and `cost.png`. Method colours changed to a colour-blind safe set (shared rules, section 8).
+- [x] Both scripts run from the repo root without arguments.
+- [x] Code, tables and figures are committed (only your files).
