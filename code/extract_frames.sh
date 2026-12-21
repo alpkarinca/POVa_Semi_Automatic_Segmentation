@@ -4,7 +4,7 @@
 # Keeps only the action: skips the first START and the last TAIL seconds of each video.
 # Frames are taken at the native frame rate, so none are duplicated or dropped
 # (C, V1 and V3 are 30 fps, V2 is 24 fps).
-# Giulia
+
 set -euo pipefail
 
 START=3   # seconds before the action starts
