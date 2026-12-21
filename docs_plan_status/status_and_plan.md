@@ -1,13 +1,13 @@
 # POVa: Our plan
 
-*Updated Monday, 21 December 2026, evening. Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
+*Updated Monday, 21 December 2026, evening (Phase 4 complete). Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
 
 | Phase (roadmap) | Status |
 |---|---|
 | 1: Tracker and DAVIS calibration | ✅ Done |
 | 2: Data, reference masks, hypotheses | ✅ Done |
 | 3: Experiments (4 methods) | ✅ Done |
-| 4: Evaluation and analysis | ✅ Alp's tables and curves; Giulia's measurements, H8 correlation and overlays |
+| 4: Evaluation and analysis | ✅ Done |
 | 5: Report and poster | ❌ Not started |
 
 ---
@@ -72,7 +72,7 @@
 
 ### Phase 4: per-frame measurements ✅
 - [x] **`code/measurements.py`** (Alp) → `results/measurements.csv`: brightness, colour distance, speed on every reference frame. Same values as in [docs/hypotheses.md](../docs/hypotheses.md).
-- [x] **`code/flow_magnitude.py`** (Giulia) → `results/flow_magnitude.csv`: 74 annotated frames excluding frame 0, with mean backward-flow magnitude on the person and background. V3 check passes: 2.713 px/frame before frame 255, 7.859 after.
+- [x] **`code/flow_magnitude.py`** (Giulia) → `results/flow_magnitude.csv`: 74 annotated frames excluding frame 0, with mean backward-flow magnitude on the person and background, computed with the locked flow. V3 check passes: 2.713 px/frame before frame 255, 7.859 after.
 
 ### Phase 4: tables and curves (Alp) ✅
 - [x] **`code/make_tables.py`** → `results/tables/` (CSV + Markdown):
@@ -90,15 +90,17 @@
   - Flow Only is lost at frame 60 in V3, long before the fast part (H5(b) expected the loss inside it).
   - Runtime order Copy 0.1 < Flow Only 85 < Flow + GrabCut 212 < SAM 2 819 ms/frame (re-init means), as H7 says.
 
+### Phase 4: correlation and overlays (Giulia) ✅
+- [x] **`code/correlation.py`** (H8) → `results/tables/correlation.csv`/`.md` (80 rows): Spearman correlations of local J with brightness, colour distance, speed and flow magnitude, pooled and per video; scatter plot `figures/h8_scatter.png` (points coloured by video).
+- [x] **`code/overlays.py`** → eight per-video comparisons `figures/overlay_<video>_<frame>.png` (track-loss frame of Flow + GrabCut plus the next reference frame) and the summary `figures/overlay_grid.png`; J labels checked against `scores.csv`, TP/FP/FN in their overlay colours, V2 brightened ×3 for display only.
+- Findings, first look:
+  - In V2 the flow sees only **37 %** of the real motion (1.63 vs 4.36 px/frame); in C, V1, V3 the ratio is 0.96–1.07 (see notes) → mechanism of H4.
+  - In V3 the correlation of local J with flow magnitude is weak (Flow Only ρ = −0.06), but this is biased by the short fast-part intervals (see notes).
+  - Pooled correlations mostly separate V2 from the rest; for H8 we use the per-video rows.
+
 ---
 
 ## 2. To do (in this order)
-
-### Phase 4: evaluation and analysis (split: [Alp](../tasks/alp/task.md) · [Giulia](../tasks/giulia/task.md), task 2)
-- [x] **How much, When, Why (errors), SAM 2 cost** (Alp): done, see section 1.
-- [x] **Why, measurements (flow magnitude)** (Giulia): computed with the locked flow and checked for the expected V3 increase.
-- [x] **Correlation (H8)** (Giulia): Spearman correlations of local J with brightness, colour distance, speed and flow magnitude, globally and per video; 80 rows in `results/tables/correlation.csv`/`.md`, scatter plot in `figures/h8_scatter.png` (video-coloured points; method labels use the updated palette).
-- [x] **Overlays** (Giulia): eight per-video comparisons (track-loss plus next reference) and `figures/overlay_grid.png`; J labels verified against `scores.csv`, method labels use the updated palette, and TP/FP/FN retain their semantic colours.
 
 ### Phase 5: deliverables
 - [ ] **Hypotheses:** go through H1–H8 one by one: confirmed / rejected / could not be tested.
@@ -124,12 +126,12 @@
 | 3 | DAVIS calibration → lock the parameters → commit | ✅ |
 | 4 | Full tracking + re-initialisation for all methods, ms/frame | ✅ |
 | 5 | Tables, curves, FP/FN (Alp) · flow magnitude, correlation, overlays (Giulia) | ✅ |
-| Evening | **Checkpoint:** all tables and curves ready? Figures are made by scripts, so Tuesday is only writing | |
+| Evening | **Checkpoint:** all tables and curves ready? Figures are made by scripts, so Tuesday is only writing | ✅ |
 
 ### If we fall behind (cut in this order)
-1. Correlation (H8) ✅ completed.
-2. Overlays ✅ completed.
-3. **Never cut:** the J/F table and the per-frame J curves.
+1. Poster details (keep the layout simple; reuse the existing figures).
+2. Extra overlay figures in the report (keep `overlay_grid.png` only).
+3. **Never cut:** the hypothesis evaluation, the J/F table, the per-frame J curves, the README.
 
 ---
 
@@ -151,3 +153,6 @@ Things that differ from the proposal or roadmap; we mention them as limitations:
 - **V3 re-init intervals have different lengths:** in the fast part the intervals are 5–10 frames, in the slow part 20 frames. A short interval accumulates less drift, so the local J of the fast part is artificially high. H5(c) compares exactly these, so read as is it would mislead: compare the J loss per frame instead of per interval, or report this as a limitation.
 - **V3 mean J gives extra weight to the fast part:** 10 of its 22 reference frames are in the fast part (frame ≥ 255). So comparing the mean J of C and V3 (the drop table for H3/H5) is not fully fair; say so in the report.
 - **Calibration scores include frame 0:** `calibrate.py` also averages frame 0 (the input mask compared with itself, always 1.0). This adds the same amount to every grid setting, so it does not change the chosen parameters, but the DAVIS J/F values in `results/calibration.csv` are slightly too high.
+- **V2, optical flow sees only 37 % of the motion:** the mean flow magnitude on the person is 1.63 px/frame in V2, while the mask centre really moves 4.36 px/frame (ratio 0.37). In C, V1 and V3 the ratio is 0.96–1.07, so there the flow measures the motion correctly. This is the mechanism of H4: in the dark, brightness constancy breaks, the flow underestimates the motion, the mask lags behind the person, and the track is lost at frame 16. In V3 the ratio is 1.07, so this acceleration did not break the small-displacement assumption of the flow.
+- **V3 correlations are biased by the interval length:** the fast-part points of V3 (flow 8–10 px/frame) have high local J (0.7–0.9) because their re-init intervals are only 5 frames long. So the weak correlation of J with flow magnitude in V3 (Flow Only ρ = −0.06) does not mean that speed has no effect; our measurement cannot answer this question for H5/H8.
+- **Pooled ("all") correlations mostly separate V2 from the rest:** brightness falls into two groups (V2 ≈ 30, the others ≈ 130), so e.g. SAM 2's pooled brightness ρ = 0.75 comes from this split, not from frame-to-frame changes. For H8 we rely on the per-video rows.

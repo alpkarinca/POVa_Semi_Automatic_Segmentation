@@ -3,7 +3,7 @@
 **Read [../shared_rules.md](../shared_rules.md) first.** All folder names, formats and function signatures come from there; follow them exactly. Alp works on his own task at the same time, so no task here waits for or depends on his results.
 
 - Task 1: classical tracker and calibration code: ✅ Completed
-- **Task 2: flow magnitude, correlation (H8), overlays (Phase 4): current task → [jump](#task-2-flow-magnitude-correlation-h8-overlays-phase-4)**
+- Task 2: flow magnitude, correlation (H8), overlays (Phase 4): ✅ Completed
 
 ---
 
@@ -70,7 +70,7 @@ Calibration of the classical tracker on DAVIS, **not** on our videos.
 
 ---
 
-# Task 2: flow magnitude, correlation (H8), overlays (Phase 4)
+# Task 2: flow magnitude, correlation (H8), overlays (Phase 4) ✅ Completed
 
 Answers the measurement part of **why** from the roadmap (Phase 4) and makes the failure figures for Phase 5. Alp makes the tables, J/F2 curves and FP/FN analysis at the same time; nothing here needs his output.
 
@@ -84,30 +84,30 @@ Read section 8 of the shared rules (output folders, names, colours, local J). In
 
 ## Steps
 
-### 1. `code/flow_magnitude.py`
+### 1. `code/flow_magnitude.py` ✅ Completed
 For every reference frame `f` except 0, of our 4 videos: Farnebäck flow between frame `f-1` and `f` with the **locked** flow parameters from `code/config.json` (same direction as the tracker: backward, from `f` to `f-1`), and its mean magnitude (px/frame) **inside the reference mask of `f`**. Also the mean magnitude in the background (outside the mask dilated by 15 px), to show camera drift.
 Write `results/flow_magnitude.csv`: `video,frame,flow_mag_person,flow_mag_background`.
 
-### 2. `code/correlation.py` (H8)
+### 2. `code/correlation.py` (H8) ✅ Completed
 - Join per reference frame: local J (re-init, at the interval's end frame) of each method + `brightness`, `color_dist`, `speed` from `results/measurements.csv` + `flow_mag_person` from step 1.
 - Spearman rank correlation between J and each measurement, per method, over all videos together (and per video where it makes sense, e.g. flow magnitude within V3). Write `results/tables/correlation.csv` and `.md` with the number of frames `n` next to every value; with ~75 points, say in the table which ones are weak (|ρ| < 0.3).
 - `figures/h8_scatter.png`: a grid, one row per measurement, one column per method; points coloured by video.
 - No SciPy needed: Spearman = Pearson correlation of the ranks (`np.argsort(np.argsort(x))`, ties are rare here).
 
-### 3. `code/overlays.py`
+### 3. `code/overlays.py` ✅ Completed
 - For each video, pick the frames automatically: the track-loss frame of Flow + GrabCut in full tracking (first reference frame with J < 0.5; for V2 that is frame 16), and one later reference frame.
 - `figures/overlay_<video>_<frame>.png`: 4 panels side by side (Copy, Flow Only, Flow + GrabCut, SAM 2), full-tracking masks on the frame with the overlay colours from the shared rules (TP green, FP red, FN blue), cropped around the person with some margin, the J of each panel in its title.
 - V2 is very dark: brighten only the displayed frame (e.g. `cv2.convertScaleAbs(img, alpha=3)`), and say so in the figure title.
 - Also one summary figure `figures/overlay_grid.png`: rows = videos, columns = methods, at each video's track-loss frame. This is the main failure figure for the poster.
 
-### 4. Check
+### 4. Check ✅ Completed
 - `flow_mag_person` in V3 must be clearly higher after frame 255 than before (the acceleration). If not, something is wrong.
 - Look at every overlay: the colours match TP/FP/FN, and the J in the titles matches `scores.csv`.
 
-## Done when
+## Done when ✅ Completed
 - [x] `results/flow_magnitude.csv` exists for all 74 reference frames (except 0) of the 4 videos.
 - [x] `results/tables/correlation.csv`/`.md` and `figures/h8_scatter.png` exist.
 - [x] Eight per-video overlay figures and `figures/overlay_grid.png` exist; the J labels match `scores.csv`.
 - [x] All three scripts run from the repo root without arguments.
 - [x] Figure method labels use the updated colour-blind-safe palette; TP/FP/FN overlay colours remain unchanged.
-- [ ] Code, tables and figures are committed (only your files).
+- [x] Code, tables and figures are committed (only your files), commit `c2a99a7`.
