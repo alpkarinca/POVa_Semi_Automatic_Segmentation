@@ -95,7 +95,7 @@
 | Day | Plan | Status |
 |---|---|---|
 | Sunday, 20 Dec | Annotations and hypotheses | ✅ Annotations on Sunday; hypotheses committed Monday 11:30, before any experiment |
-| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ⏳ Calibration and tracking runs done locally; analysis, plots and commits remain |
+| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ✅ Calibration, tracking runs and commits done; analysis and plots remain |
 | Tuesday, 22 Dec | Analysis write-up, report, poster, README, zip | Phase 5 |
 
 ### Today (Monday)
