@@ -1,2 +1,8 @@
 .DS_Store
 
+# DAVIS (calibration only)
+data/
+# SAM 2 checkpoint
+checkpoints/
+# predicted masks (CSVs are committed)
+results/**/*.png
