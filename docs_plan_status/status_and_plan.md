@@ -108,6 +108,7 @@ Points: solution 10 (done), **report 8, poster + presentation 12**.
 - [ ] **Hypotheses** (Alp): `docs/hypothesis_results.md`, H1–H8: confirmed / partly / rejected / could not be tested, with evidence.
 - [ ] **README** (Alp): installation, order of running, example data, folder structure.
 - [ ] **Report, LaTeX** (≥ 2 A4 pages): `main.tex`, introduction, related work, method, data (Giulia); results, discussion, limitations (Alp).
+  - **Compiled with tectonic** (`brew install tectonic`, then `cd docs/report && tectonic main.tex`), straight from the git repo. Not Overleaf: its GitHub sync is a paid feature, and we keep working in git, each in our own files.
 - [ ] **Poster, A3** (Giulia): task, solution, how well it works, main challenges, roles; `docs/poster/` (source + PDF).
 - [ ] **Read the other's code** (both): notes in `docs/code_notes_<name>.md`; each of us must explain every part at the poster session (AI rule).
 - [ ] **Zip script** (Giulia): `code/make_zip.sh`; source, report PDF, poster PDF, example data, README.
