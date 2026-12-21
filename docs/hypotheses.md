@@ -134,7 +134,7 @@ If ΔJ is close to zero for both methods, we will say that our V1 was too easy t
 **Hypothesis.** The order of time per frame is: Copy < Flow Only < Flow + GrabCut < SAM 2.
 - Copy is almost free.
 - GrabCut adds clearly more time than the flow itself.
-- SAM 2 is the slowest, even though it runs on the Apple GPU (MPS) while the other methods run on the CPU.
+- SAM 2 is the slowest, even though it may run with GPU acceleration (MPS or CUDA), while the other methods run on the CPU.
 
 **Why.**
 - Farnebäck at 480p is a fixed amount of work per pixel.
