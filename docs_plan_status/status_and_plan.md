@@ -1,12 +1,12 @@
 # POVa: Our plan
 
-*Updated Monday, 21 December 2026, 11:30. Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
+*Updated Monday, 21 December 2026, afternoon. Based on our [roadmap](../docs/roadmap.md) and [proposal](../docs/Project%20Proposal%20-%2018.11.26.pdf).*
 
 | Phase (roadmap) | Status |
 |---|---|
-| 1: Tracker and DAVIS calibration | ❌ Not started |
+| 1: Tracker and DAVIS calibration | ⏳ In progress (evaluation code done; tracker and calibration code in progress) |
 | 2: Data, reference masks, hypotheses | ✅ Done |
-| 3: Experiments (4 methods) | ❌ Not started |
+| 3: Experiments (4 methods) | ⏳ SAM 2 done; 3 classical methods wait for calibration |
 | 4: Evaluation and analysis | ❌ Not started |
 | 5: Report and poster | ❌ Not started |
 
@@ -38,32 +38,51 @@
 - [x] **Hypotheses committed** before any experiment: [docs/hypotheses.md](../docs/hypotheses.md) (`7b43dd2`, 21 Dec 11:30). They contain the data measurements (speed, colour contrast, brightness) and the 8 hypotheses H1–H8.
 - [x] **Everything is on GitHub:** `alpkarinca/POVa_Semi_Automatic_Segmentation`.
 
+### Parallel work split (21 Dec) ✅
+- [x] Work split into two independent tasks with shared rules: [tasks/shared_rules.md](../tasks/shared_rules.md), [tasks/alp/task.md](../tasks/alp/task.md) (SAM 2 + evaluation), [tasks/giulia/task.md](../tasks/giulia/task.md) (classical tracker + calibration code). DAVIS is used only for calibration; all experiments use our 4 videos and 78 masks.
+- [x] Predicted masks (PNG) and CSVs are committed to GitHub (~40 MB for all methods); DAVIS, SAM 2 checkpoint and `__pycache__` are ignored.
+
+### Phase 1: evaluation code ✅
+- [x] **`code/evaluate.py`:** J, F (official DAVIS boundary measure, ~8 px tolerance), J&F, FP, FN, plus **F2** (same F with a strict 2 px tolerance). Self-test passes on all 78 masks.
+
+### Phase 3: SAM 2 ✅
+- [x] **Installed** (Python 3.14, MPS, no venv needed; `~/sam2`, checkpoint `sam2.1_hiera_base_plus.pt`). Script: `code/install_sam2.sh`.
+- [x] **Full tracking + re-initialisation** on all 4 videos with `code/run_sam2.py`; masks in `results/sam2/`, scores in `results/sam2/scores.csv`, runtime in `results/sam2/runtime.csv`.
+
+  | Video | J (full) | F | F2 | J (re-init) | ms/frame (MPS) |
+  |---|---|---|---|---|---|
+  | C | 0.962 | 1.000 | 0.992 | 0.960 | 854 |
+  | V1 | 0.952 | 0.998 | 0.980 | 0.954 | 867 |
+  | V2 | 0.881 | 0.967 | 0.713 | 0.888 | 863 |
+  | V3 | 0.951 | 0.998 | 0.972 | 0.951 | 887 |
+
+  SAM 2 never loses the person; full tracking ≈ re-init (no drift). Only V2 drops, mostly visible in F2.
+
+### Phase 4: per-frame measurements ✅
+- [x] **`code/measurements.py`** → `results/measurements.csv`: brightness, colour distance, speed on every reference frame. Same values as in [docs/hypotheses.md](../docs/hypotheses.md). Flow magnitude still to do (needs the calibrated flow).
+
 ---
 
 ## 2. To do (in this order)
 
 ### Phase 1: tracker and calibration
-- [ ] **Download DAVIS 2017 trainval 480p** (~800 MB) into `data/` and add `data/` to `.gitignore`. Start it first so it downloads while we write code.
-- [ ] **Evaluation code** (`code/evaluate.py`): J (IoU), F (boundary accuracy), J&F, FP and FN. We need it already for the calibration. Test it on our C masks: a mask compared with itself must give J = F = 1.
-- [ ] **Tracker** (`code/tracker.py`), with one interface `step(frame_t, mask_t, frame_t1) -> mask_t1`:
+- [ ] **Download DAVIS 2017 trainval 480p** (~800 MB) into `data/DAVIS/` (git-ignored). *(Giulia)*
+- [ ] **Tracker** (`code/tracker.py`, `code/run_tracking.py`, `code/calibrate.py`; Giulia, in progress), with one interface `step(frame_t, mask_t, frame_t1) -> mask_t1`:
   - [ ] Copy Previous Mask
   - [ ] Flow Only: Farnebäck optical flow + warping the mask
   - [ ] Flow + GrabCut: trimap around the warped mask, ROI, GrabCut only in the uncertain band
   - [ ] Failure cases: empty mask → keep the previous one; ROI clipped to the image; GrabCut error → use the warped mask
-- [ ] **Calibration on DAVIS:** a few single-person sequences (e.g. `hike`, `lucia`, `parkour`, `dance-twirl`, `breakdance`) and a small grid: Farnebäck window and pyramid levels, trimap band width, GrabCut iterations.
+- [ ] **Calibration on DAVIS** (together, needs `tracker.py` + `evaluate.py`): a few single-person sequences (e.g. `hike`, `lucia`, `parkour`, `dance-twirl`, `breakdance`) and a small grid: Farnebäck window and pyramid levels, trimap band width, GrabCut iterations.
 - [ ] **Lock the parameters:** write them to a config file and commit. We do not change them on our own videos afterwards.
 
 ### Phase 3: experiments
-- [ ] **Install SAM 2** with the Hiera-B+ checkpoint (`sam2.1_hiera_base_plus.pt`). On our Mac it runs on MPS (Apple GPU); there is no CUDA, so install with `SAM2_BUILD_CUDA=0`. Start this early, in the background.
-- [ ] **Full tracking:** 4 methods × 4 videos, from the `00000` mask to the end of the video.
-- [ ] **Re-initialisation:** restart each method from every reference mask and run to the next reference frame.
-- [ ] **Runtime:** ms/frame for each method (SAM 2 on MPS, the others on the CPU).
-- [ ] **Save** all predicted masks as PNGs in `results/<method>/<video>/`.
+- [ ] **Full tracking + re-initialisation + runtime** for `copy`, `flow`, `flow_grabcut` with the locked config (`code/run_tracking.py`), then `code/evaluate.py` on each. SAM 2 is already done.
+- [ ] **Save** all predicted masks in `results/<method>/full|reinit/<video>/` (see shared rules) and commit them. Do not commit `flow`/`flow_grabcut` results made with the default (uncalibrated) parameters.
 
 ### Phase 4: evaluation and analysis
-- [ ] **How much:** table of mean J, F and J&F for each method and video; per-frame J curves.
+- [ ] **How much:** table of mean J, F, F2 and J&F for each method and video; per-frame J curves. Scripts can be written now and tested on the SAM 2 results.
 - [ ] **When:** the first reference frame with J < 0.5 in full tracking = moment of track loss. Compare with re-initialisation to see if the loss is gradual or sudden.
-- [ ] **Why:** FP vs FN for Flow Only and Flow + GrabCut. Per-frame colour similarity, brightness and flow magnitude, compared with the J drops.
+- [ ] **Why:** FP vs FN for Flow Only and Flow + GrabCut. Per-frame colour similarity, brightness (done) and flow magnitude (after calibration), compared with the J drops.
 - [ ] **SAM 2 cost:** accuracy gap vs ms/frame gap.
 
 ### Phase 5: deliverables
@@ -78,16 +97,16 @@
 | Day | Plan | Status |
 |---|---|---|
 | Sunday, 20 Dec | Annotations and hypotheses | ✅ Annotations on Sunday; hypotheses committed Monday 11:30, before any experiment |
-| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ⏳ Today: Phases 1, 3 and most of 4 |
+| Monday, 21 Dec | Code, calibration, SAM 2, experiments, plots | ⏳ Evaluation, SAM 2 and measurements done; tracker and calibration in progress |
 | Tuesday, 22 Dec | Analysis write-up, report, poster, README, zip | Phase 5 |
 
 ### Today (Monday)
 | Step | Task | Running in the background |
 |---|---|---|
-| 1 | Evaluation code, tested on the C masks | DAVIS download, SAM 2 installation |
-| 2 | Copy, Flow Only, Flow + GrabCut, failure cases | |
+| 1 | ✅ Evaluation code (Alp) · ⏳ tracker (Giulia) | DAVIS download, ✅ SAM 2 installation |
+| 2 | ⏳ Copy, Flow Only, Flow + GrabCut, failure cases (Giulia) · ✅ SAM 2 runs, measurements (Alp) | |
 | 3 | DAVIS calibration → lock the parameters → commit | Calibration grid |
-| 4 | Full tracking + re-initialisation for the 3 classical methods, ms/frame | SAM 2 runs |
+| 4 | Full tracking + re-initialisation for the 3 classical methods, ms/frame | ✅ SAM 2 runs (done earlier) |
 | 5 | Tables, J curves, physical measurements | |
 | Evening | **Checkpoint:** all tables and curves ready? Make the figures with a script, so Tuesday is only writing | |
 
@@ -108,3 +127,5 @@ Things that differ from the proposal or roadmap; we mention them as limitations:
 - **Camera:** Not perfectly fixed. The background drifts vertically by ~9 px (C), ~32 px (V1), ~14 px (V2), ~20 px (V3) at 480p.
 - **Durations:** The trimmed C (11.5 s) and V3 (10.6 s) are shorter than the 12–15 s in the proposal.
 - **Inter-annotator check:** Not done. Each frame was annotated by one person.
+- **F saturates:** the official DAVIS F tolerance (~8 px at 480p) is large for our person (~50 px wide), so F is ≈ 1 for good masks. We also report **F2** (2 px tolerance), which separates boundary quality better (SAM 2: F 0.97 vs F2 0.71 in V2).
+- **SAM 2 runtime:** measured on Apple MPS (M5), the classical methods on CPU, so the runtime comparison is not on equal hardware.

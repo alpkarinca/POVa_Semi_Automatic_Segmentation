@@ -45,8 +45,17 @@ For every reference frame of our 4 videos, using only the frame and our referenc
 Write `results/measurements.csv`: `video,frame,brightness,color_dist,speed`. (Flow magnitude per frame needs the calibrated flow, so it comes later.)
 
 ## Done when
-- [ ] SAM 2 is installed and runs on MPS.
-- [ ] `evaluate.py` passes the tests above and has exactly the interface from the shared rules.
-- [ ] SAM 2 full + reinit is done for all 4 videos, with `scores.csv` and `runtime.csv`.
-- [ ] (optional) `measurements.csv`.
-- [ ] Your files, the predicted PNGs and the CSVs are committed (not the checkpoint).
+- [x] SAM 2 is installed and runs on MPS. (Python 3.14 works, no venv needed; repo and checkpoints in `~/sam2`.)
+- [x] `evaluate.py` passes the tests above and has exactly the interface from the shared rules. Added a strict `F2` column (2 px tolerance), because the official F saturates near 1 on our small person.
+- [x] SAM 2 full + reinit is done for all 4 videos, with `scores.csv` and `runtime.csv`.
+- [x] (optional) `measurements.csv`. Values match the table in `docs/hypotheses.md` (colour distance uses OpenCV 8-bit Lab and a square 15 px ring, as there).
+- [x] Your files, the predicted PNGs and the CSVs are committed (not the checkpoint).
+
+**Status (21 Dec):** done, commit `30b81a6`.
+
+| Video | J (full) | F | F2 | J (reinit) | ms/frame (full, MPS) |
+|---|---|---|---|---|---|
+| C | 0.962 | 1.000 | 0.992 | 0.960 | 854 |
+| V1 | 0.952 | 0.998 | 0.980 | 0.954 | 867 |
+| V2 | 0.881 | 0.967 | 0.713 | 0.888 | 863 |
+| V3 | 0.951 | 0.998 | 0.972 | 0.951 | 887 |
