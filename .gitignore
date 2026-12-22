@@ -6,3 +6,6 @@ data/
 checkpoints/
 # Python cache
 __pycache__/
+# Poster drafts (only poster_draft_3 is kept in the repo)
+poster_draft/
+poster_draft_2/

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>When Does Frame-Pair Person Tracking Fail?</title>
+<style>
+  @page { size: 297mm 420mm; margin: 0; }
+  :root {
+    --fit-blue: #00a9e0; --fit-red: #e4002b; --ink: #17202e; --muted: #5a6473;
+    --copy: #9e9e9e; --flow: #257de0; --fg: #f47230; --sam: #00b894;
+    --panel: #f3f6f9; --line: #d9e0e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 297mm; height: 420mm; overflow: hidden; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: #fff;
+    font-size: 11pt; line-height: 1.3; padding: 0 9mm;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    display: flex; flex-direction: column;
+  }
+  img { display: block; max-width: 100%; }
+  .sec { font-size: 9pt; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+         color: var(--fit-blue); margin-bottom: 1.8mm; display: flex; align-items: center; gap: 2.5mm; }
+  .sec::after { content: ""; flex: 1; height: .35mm; background: var(--line); }
+  .cap { font-size: 8.8pt; color: var(--muted); margin-top: 1.2mm; line-height: 1.3; }
+  .m { font-weight: 700; white-space: nowrap; }
+  .m.copy { color: #6f6f6f; } .m.flow { color: var(--flow); } .m.fg { color: var(--fg); } .m.sam { color: #009a7b; }
+  .dot { display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: 50%; margin-right: 1.4mm; vertical-align: -.1mm; }
+
+  /* header */
+  header { display: grid; grid-template-columns: 68mm 1fr; gap: 9mm; align-items: center;
+           padding: 6mm 0 4mm; border-bottom: 1.4mm solid var(--fit-blue); }
+  .topic { font-size: 10.5pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fit-blue); }
+  h1 { font-size: 27pt; line-height: 1.05; letter-spacing: -.02em; margin: 1.2mm 0 1.6mm; }
+  .subtitle { font-size: 14pt; color: var(--muted); }
+  .authors { font-size: 10.5pt; margin-top: 2.2mm; color: var(--muted); }
+  .authors b { color: var(--ink); margin-right: 3mm; }
+
+  main { flex: 1; display: flex; flex-direction: column; gap: 2.6mm; padding-top: 2.6mm; min-height: 0; }
+
+  /* question + dataset */
+  .qrow { display: grid; grid-template-columns: 1fr 78mm; gap: 7mm; align-items: center; }
+  .question { font-size: 17.5pt; font-weight: 700; line-height: 1.2; border-left: 1.6mm solid var(--fit-red); padding: .5mm 0 .5mm 4.5mm; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; text-align: center; }
+  .facts div { background: var(--panel); border-radius: 1.5mm; padding: 2mm 1mm; }
+  .facts b { display: block; font-size: 17pt; line-height: 1.05; }
+  .facts span { font-size: 8.3pt; color: var(--muted); }
+
+  /* hero numbers */
+  .heroes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .hero { border-top: 1.2mm solid; padding-top: 1.6mm; }
+  .hero .big { font-size: 20pt; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+  .hero .small { font-size: 9.4pt; margin-top: 1.2mm; line-height: 1.25; }
+
+  /* conditions with thumbnails */
+  .conds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .cond { display: grid; grid-template-columns: 20mm 1fr; gap: 2.5mm; background: var(--panel); border-radius: 1.5mm; overflow: hidden; }
+  .cond img { width: 20mm; height: 22mm; object-fit: cover; }
+  .cond .t { padding: 1.8mm 2mm 1.8mm 0; }
+  .cond .id { font-size: 13pt; font-weight: 800; line-height: 1.1; }
+  .cond .id small { font-size: 10pt; margin-left: 1mm; font-weight: 700; color: var(--muted); }
+  .cond p { font-size: 8.6pt; margin-top: .8mm; line-height: 1.25; }
+  .cond p em { font-style: normal; color: var(--muted); }
+
+  /* workflow */
+  .flow-wrap { display: grid; grid-template-columns: 1fr 88mm; gap: 4mm; }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .side { display: grid; grid-template-rows: 1fr 1fr; gap: 2.5mm; }
+  .side div { border-radius: 1.5mm; padding: 2mm 3mm; font-size: 9pt; background: var(--panel); border-left: 1.4mm solid; }
+  .side b { font-size: 10pt; }
+
+  /* overlay strips: the original figures/overlay_grid.png, shown column by column */
+  .ov { --s: calc(80mm / 1445); display: grid; grid-template-columns: 14mm auto; gap: 1.5mm; }
+  .ov .labels { display: grid; grid-template-rows: repeat(4, 1fr); padding-top: calc(50 * var(--s)); }
+  .ov .labels div { display: flex; flex-direction: column; justify-content: center; font-size: 8.4pt; line-height: 1.2; }
+  .ov .labels b { font-size: 11pt; }
+  .ov .labels span { color: var(--muted); }
+  .ov .strips { display: flex; gap: 1.6mm; }
+  .ov .strip { overflow: hidden; height: calc(2300 * var(--s)); }
+  .ov .strip img { width: calc(2643 * var(--s)); max-width: none; margin-top: calc(-100 * var(--s)); }
+
+  .mainrow { display: grid; grid-template-columns: 101mm 1fr; gap: 6mm; }
+  table.j { width: 100%; border-collapse: separate; border-spacing: 1mm; margin: -1mm; font-size: 10.5pt; }
+  table.j th { font-size: 9pt; font-weight: 700; color: var(--muted); text-align: center; }
+  table.j th.r { text-align: left; color: var(--ink); font-size: 9.6pt; white-space: nowrap; }
+  table.j td { text-align: center; font-weight: 700; padding: 1.6mm 0; border-radius: 1mm; background: #eef2f6; }
+  table.j td.hi { background: #c9efe3; } table.j td.mid { background: #dff1ea; } table.j td.low { background: #fde1dc; color: #b3261e; }
+
+  .note { display: grid; grid-template-columns: 7mm 1fr; gap: 2mm; align-items: start; font-size: 9.6pt; line-height: 1.28; margin-top: 2.4mm; }
+  .note .n { width: 7mm; height: 7mm; border-radius: 50%; color: #fff; font-weight: 800; font-size: 11pt;
+             display: flex; align-items: center; justify-content: center; }
+  .callout { margin-top: 2mm; border-left: 1.4mm solid; background: var(--panel); border-radius: 0 1.5mm 1.5mm 0;
+             padding: 2mm 3mm; font-size: 9.6pt; line-height: 1.28; }
+  .callout .big { font-size: 15pt; font-weight: 800; line-height: 1.1; }
+
+  /* bottom: hypotheses + cautions */
+  .bottom { display: grid; grid-template-columns: 1fr 80mm; gap: 6mm; align-items: start; }
+  table.hyp { width: 100%; border-collapse: collapse; font-size: 8.7pt; line-height: 1.25; }
+  table.hyp th { text-align: left; font-weight: 800; padding: .6mm 2mm .6mm 0; vertical-align: top; white-space: nowrap; }
+  table.hyp td { padding: .6mm 2mm .6mm 0; vertical-align: top; border-top: .25mm solid var(--line); }
+  table.hyp tr:first-child td { border-top: 0; }
+  table.hyp th { border-top: .25mm solid var(--line); } table.hyp tr:first-child th { border-top: 0; }
+  table.hyp td:last-child { width: 50%; } table.hyp small { color: var(--muted); font-size: 8.4pt; }
+  .chips { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.4mm 3mm; font-size: 9pt; }
+  .chip { display: flex; gap: 1.6mm; align-items: baseline; white-space: nowrap; }
+  .chip b { min-width: 11.5mm; }
+  .v { font-size: 7.8pt; font-weight: 700; padding: .25mm 1.5mm; border-radius: 3mm; color: #fff; }
+  .ok { background: #1b8a5a; } .part { background: #c98a00; } .no { background: var(--fit-red); } .na { background: #8a93a0; }
+  .cautions { background: #fff8e6; border: .35mm solid #f0d48a; border-radius: 1.5mm; padding: 2.2mm 3mm; }
+  .cautions h3 { font-size: 9.5pt; margin-bottom: 1mm; color: #8a5a00; }
+  .cautions ul { padding-left: 4mm; font-size: 8.5pt; line-height: 1.28; }
+  .cautions li { margin-bottom: .5mm; }
+
+  .roles { display: grid; grid-template-columns: auto 1fr 1fr; gap: 5mm; font-size: 9.2pt; line-height: 1.28;
+           background: var(--panel); border-radius: 1.5mm; padding: 2.2mm 3mm; }
+
+  footer { font-size: 9pt; color: var(--muted); line-height: 1.35;
+           border-top: .35mm solid var(--line); padding: 2.2mm 0 4.5mm; margin-top: 3mm; }
+  footer .rl { color: var(--ink); } footer .repo { margin-top: 1mm; }
+  footer b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="../poster_images/FIT_logo.png" alt="Brno University of Technology, Faculty of Information Technology">
+  <div>
+    <div class="topic">Semi-Automatic Image Segmentation</div>
+    <h1>When Does Frame-Pair Person Tracking Fail?</h1>
+    <div class="subtitle">Optical Flow + GrabCut vs. SAM 2 in Four Walking Conditions</div>
+    <div class="authors"><b>Alp Karınca</b><b>Giulia Orrù</b> POVa (Computer Vision) · FIT BUT · 2026/27</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Question + dataset -->
+  <section class="qrow">
+    <div class="question">Can a person mask be propagated frame by frame&mdash;and under which conditions does it fail?</div>
+    <div class="facts">
+      <div><b>4</b><span>videos, one person walking</span></div>
+      <div><b>78</b><span>manually drawn reference masks</span></div>
+      <div><b>854×480</b><span>resolution</span></div>
+    </div>
+  </section>
+
+  <!-- Hero numbers -->
+  <section class="heroes">
+    <div class="hero" style="border-color:var(--sam)"><div class="big" style="color:#009a7b">0.88–0.96</div>
+      <div class="small"><span class="m sam">SAM 2</span> mean J in all four videos; never lost.</div></div>
+    <div class="hero" style="border-color:var(--fg)"><div class="big" style="color:var(--fg)">0.72 → 0.04</div>
+      <div class="small"><span class="m fg">Flow + GrabCut</span> mean J: control (C) vs. low light (V2).</div></div>
+    <div class="hero" style="border-color:var(--flow)"><div class="big" style="color:var(--flow)">37 %</div>
+      <div class="small">of the person's motion is measured by the optical flow in V2.</div></div>
+    <div class="hero" style="border-color:var(--ink)"><div class="big">≈ 5×</div>
+      <div class="small">more time per frame: <span class="m sam">SAM 2</span> vs. <span class="m fg">Flow + GrabCut</span> (C, V1, V3).</div></div>
+  </section>
+
+  <!-- Conditions -->
+  <section>
+    <div class="sec">Four walking conditions</div>
+    <div class="conds">
+      <div class="cond"><img src="assets/cond_C.jpg" alt=""><div class="t"><div class="id">C<small>control</small></div>
+        <p>Reference condition.<br><em>Colour dist. 98 · brightness 131</em></p></div></div>
+      <div class="cond"><img src="assets/cond_V1.jpg" alt=""><div class="t"><div class="id">V1<small>camouflage</small></div>
+        <p>Only <b>weakly</b> camouflaged.<br><em>Colour dist. 89 (C: 98)</em></p></div></div>
+      <div class="cond"><img src="assets/cond_V2.jpg" alt=""><div class="t"><div class="id">V2<small>low light</small></div>
+        <p>Low light <b>and</b> low contrast.<br><em>Colour dist. 24 · brightness 31</em></p></div></div>
+      <div class="cond"><img src="assets/cond_V3.jpg" alt=""><div class="t"><div class="id">V3<small>acceleration</small></div>
+        <p>Walks faster at the end.<br><em>≈ 3 → 9 px/frame from fr. 255</em></p></div></div>
+    </div>
+  </section>
+
+  <!-- Workflow -->
+  <section>
+    <div class="sec">What we compared</div>
+    <div class="flow-wrap">
+      <svg viewBox="0 0 207 47" width="100%" style="display:block">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#17202e"/></marker>
+          <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#257de0"/></marker>
+          <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e4002b"/></marker>
+        </defs>
+        <rect x="0.3" y="0.3" width="206.4" height="46.4" rx="2" fill="#f3f6f9" stroke="#c5ced9" stroke-width="0.35"/>
+        <text x="4" y="6" font-size="3.4" font-weight="800" fill="#17202e" letter-spacing="0.15">CLASSICAL FRAME-PAIR TRACKER</text>
+
+        <rect x="4" y="13" width="46" height="17" rx="1.6" fill="#fff" stroke="#17202e" stroke-width="0.4"/>
+        <text x="27" y="19.6" font-size="3.3" font-weight="700" text-anchor="middle">Manual mask at frame t</text>
+        <text x="27" y="24.8" font-size="3" text-anchor="middle" fill="#5a6473">+ frames t and t+1</text>
+
+        <rect x="58" y="13" width="44" height="17" rx="1.6" fill="#fff" stroke="#257de0" stroke-width="0.6"/>
+        <text x="80" y="19.6" font-size="3.3" font-weight="700" text-anchor="middle">Backward</text>
+        <text x="80" y="24.6" font-size="3.3" font-weight="700" text-anchor="middle">optical-flow warp</text>
+
+        <rect x="110" y="13" width="44" height="17" rx="1.6" fill="#fff" stroke="#f47230" stroke-width="0.6" stroke-dasharray="1.6 1"/>
+        <text x="132" y="19.6" font-size="3.3" font-weight="700" text-anchor="middle">GrabCut refinement</text>
+        <text x="132" y="24.8" font-size="3" text-anchor="middle" fill="#c4561d">optional: Flow + GrabCut</text>
+
+        <rect x="162" y="13" width="41" height="17" rx="1.6" fill="#17202e"/>
+        <text x="182.5" y="19.6" font-size="3.3" font-weight="700" text-anchor="middle" fill="#fff">Predicted mask</text>
+        <text x="182.5" y="24.6" font-size="3.3" font-weight="700" text-anchor="middle" fill="#fff">at frame t+1</text>
+
+        <line x1="50" y1="21.5" x2="57.5" y2="21.5" stroke="#17202e" stroke-width="0.5" marker-end="url(#ah)"/>
+        <line x1="102" y1="21.5" x2="109.5" y2="21.5" stroke="#17202e" stroke-width="0.5" marker-end="url(#ah)"/>
+        <line x1="154" y1="21.5" x2="161.5" y2="21.5" stroke="#17202e" stroke-width="0.5" marker-end="url(#ah)"/>
+
+        <path d="M92,13 C96,7.5 168,7.5 175,12.6" fill="none" stroke="#257de0" stroke-width="0.55" marker-end="url(#ahb)"/>
+        <text x="132" y="7.2" font-size="2.9" font-weight="700" text-anchor="middle" fill="#257de0">Flow Only stops after the warp</text>
+
+        <path d="M182.5,30 L182.5,38 L27,38 L27,30.6" fill="none" stroke="#e4002b" stroke-width="0.55" marker-end="url(#ahr)"/>
+        <rect x="64" y="35.6" width="81" height="4.8" fill="#f3f6f9"/>
+        <text x="104.5" y="39.1" font-size="3" font-weight="700" text-anchor="middle" fill="#e4002b">repeat: the prediction becomes the next input</text>
+        <text x="104.5" y="44.2" font-size="2.7" text-anchor="middle" fill="#5a6473">parameters chosen on DAVIS 2017 only, then locked before running on our videos</text>
+      </svg>
+      <div class="side">
+        <div style="border-color:var(--copy)"><b class="m copy">Copy</b> &nbsp;separate baseline<br>reuses the previous mask unchanged</div>
+        <div style="border-color:var(--sam)"><b class="m sam">SAM 2</b> &nbsp;separate comparison<br>video predictor (Hiera-B+), started from the same initial mask</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main results -->
+  <section class="mainrow">
+    <div>
+      <div class="sec">How each method fails</div>
+      <div class="ov">
+        <div class="labels">
+          <div><b>C</b><span>control<br>frame 280</span></div>
+          <div><b>V1</b><span>camouflage<br>frame 280</span></div>
+          <div><b>V2</b><span>low light<br>frame 16<br>(×3 bright)</span></div>
+          <div><b>V3</b><span>acceleration<br>frame 280</span></div>
+        </div>
+        <div class="strips">
+          <div class="strip" style="width:calc(325 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-300 * var(--s))"></div>
+          <div class="strip" style="width:calc(350 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-955 * var(--s))"></div>
+          <div class="strip" style="width:calc(447 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-1575 * var(--s))"></div>
+          <div class="strip" style="width:calc(323 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-2305 * var(--s))"></div>
+        </div>
+      </div>
+      <div class="cap">Full-tracking masks at Flow + GrabCut's track-loss frame (first reference frame with J &lt; 0.5).
+        <b style="color:#0a0">Green</b> true positive · <b style="color:#d00">red</b> false positive · <b style="color:#14f">blue</b> false negative.
+        The V2 frame is <b>brightened ×3 for display only</b>.</div>
+      <div class="note"><div class="n" style="background:var(--flow)">!</div>
+        <div><span class="m flow">Flow Only</span>: errors are mostly <b>false positives</b> (77–93 % of error pixels): the mask grows into the background.</div></div>
+      <div class="note"><div class="n" style="background:var(--fg)">!</div>
+        <div><span class="m fg">Flow + GrabCut</span> is <b>gradually lost at frame 280</b> in C, V1 and V3, the same moment in all three.</div></div>
+    </div>
+    <div>
+      <div class="sec">Full-tracking mean J (IoU)</div>
+      <table class="j">
+        <tr><th></th><th>C</th><th>V1</th><th>V2</th><th>V3</th></tr>
+        <tr><th class="r"><span class="dot" style="background:var(--copy)"></span>Copy</th><td>0.00</td><td>0.02</td><td>0.04</td><td>0.00</td></tr>
+        <tr><th class="r"><span class="dot" style="background:var(--flow)"></span>Flow Only</th><td>0.29</td><td>0.20</td><td>0.08</td><td>0.19</td></tr>
+        <tr><th class="r"><span class="dot" style="background:var(--fg)"></span>Flow + GrabCut</th><td class="mid">0.72</td><td class="mid">0.71</td><td class="low">0.04</td><td class="mid">0.74</td></tr>
+        <tr><th class="r"><span class="dot" style="background:var(--sam)"></span>SAM 2</th><td class="hi">0.96</td><td class="hi">0.95</td><td class="hi">0.88</td><td class="hi">0.95</td></tr>
+      </table>
+      <div class="cap">Values are means over the reference frames. Boundary F and J&amp;F are in the report; F is close to 1 for our small person, so the V2 curve shows the strict 2-px F2.</div>
+
+      <div class="sec" style="margin-top:3mm">Low light (V2): tracking quality over time</div>
+      <img src="assets/curves_V2_poster.png" alt="Per-frame J and F2 in V2 for all four methods" style="width:56%;margin:0 auto">
+      <div class="callout" style="border-color:var(--flow)">
+        <span class="big" style="color:var(--flow)">≈ 37 % of the motion</span><br>
+        Measured optical flow on the person: <b>1.63 px/frame</b>; the person-mask centre moves <b>4.36 px/frame</b>.
+        <span class="m fg">Flow + GrabCut</span> is lost <b>suddenly at frame 16</b>, even when restarted from a fresh mask (re-init).
+      </div>
+      <div class="callout" style="border-color:var(--ink);margin-top:2.5mm">
+        <b>Mean re-init runtime:</b> <span class="m fg">Flow + GrabCut</span> 212 ms/frame (CPU); <span class="m sam">SAM 2</span> 819 ms/frame (Apple MPS).
+        Hardware differs, so this is not a hardware-equivalent speed comparison.
+      </div>
+    </div>
+  </section>
+
+  <!-- Hypotheses + cautions -->
+  <section class="bottom">
+    <div>
+      <div class="sec">Hypotheses, written before the experiments</div>
+      <table class="hyp">
+        <tr><th>H1</th><td>Copy is lost almost immediately</td><td><span class="v ok">confirmed</span></td></tr>
+        <tr><th>H2</th><td>In C, Flow Only drifts slowly; GrabCut refines boundaries</td><td><span class="v part">partly</span> <small>drift is FP growth, lost at frame 40; GrabCut gain confirmed</small></td></tr>
+        <tr><th>H3</th><td>Camouflage hurts GrabCut more than flow</td><td><span class="v na">not testable</span> <small>V1 too weak</small></td></tr>
+        <tr><th>H4</th><td>Low light is the hardest condition for both classical methods</td><td><span class="v ok">confirmed</span></td></tr>
+        <tr><th>H5</th><td>Acceleration causes a sudden loss in the fast part</td><td><span class="v part">partly</span> <small>Flow Only lost earlier; GrabCut cannot fix the lag</small></td></tr>
+        <tr><th>H6</th><td>SAM 2 is best in every video and suffers least</td><td><span class="v ok">confirmed</span> <small>smallest drop only partly</small></td></tr>
+        <tr><th>H7</th><td>Runtime: Copy &lt; Flow Only &lt; Flow + GrabCut &lt; SAM 2</td><td><span class="v ok">confirmed</span></td></tr>
+        <tr><th>H8</th><td>Per-frame measurements explain the J drops</td><td><span class="v part">partly</span> <small>only Flow + GrabCut in V2</small></td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="sec">Read with care</div>
+      <div class="cautions">
+        <ul>
+          <li>V1 is only weakly camouflaged (colour distance 89 vs. 98 in C): no conclusion about camouflage.</li>
+          <li>V2 combines low light with low colour contrast: its failure is not due to low light alone.</li>
+          <li>The frame-280 loss also happens in C and V1, so it is not caused by V3's acceleration.</li>
+          <li>Four self-recorded videos of one person: no general claims.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<footer>
+  <div class="rl"><b>Roles</b> · <b>Together:</b> planning, videos, reference masks, hypotheses and their verdicts ·
+    <b>Alp Karınca:</b> evaluation (J, F, F2), SAM 2 runs, measurements, result tables and curves, hypothesis results ·
+    <b>Giulia Orrù:</b> classical tracker, DAVIS calibration, flow-magnitude measurement, correlations, overlay figures</div>
+  <div class="repo">Code, data and report: <b>https://github.com/alpkarinca/POVa_Semi_Automatic_Segmentation</b> · detailed hypothesis verdicts: docs/hypothesis_results.md</div>
+</footer>
+
+</body>
+</html>

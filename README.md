@@ -4,6 +4,7 @@
 
 We give a tracker the mask of a person in the first frame of a video and let it follow the person through the rest of the video. We compare three classical methods that we wrote ourselves (**Copy Previous Mask**, **Flow Only** with Farnebäck optical flow, **Flow + GrabCut**) with **SAM 2**, a large pretrained model. We recorded four videos of the same walk: a control video and three videos that each break one assumption of the classical methods: camouflage, low light and sudden acceleration. Before running anything we wrote down what we expected ([docs/hypotheses.md](docs/hypotheses.md)), and afterwards we checked every prediction against the results ([docs/hypothesis_results.md](docs/hypothesis_results.md)).
 
+- Git repository: https://github.com/alpkarinca/POVa_Semi_Automatic_Segmentation
 - Project proposal: [docs/Project Proposal - 18.11.26.pdf](docs/Project%20Proposal%20-%2018.11.26.pdf)
 - Report: [docs/report/report.pdf](docs/report/report.pdf) · Poster: [docs/poster/poster.pdf](docs/poster/poster.pdf)
 
