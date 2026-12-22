@@ -3,10 +3,10 @@
 # Builds the IS BUT submission zip from the last commit (HEAD), so the zip
 # contains exactly what is on GitHub. Uncommitted changes are NOT included.
 #
-# Inside: README, source code, report (PDF + LaTeX), poster (PDF), proposal and
-# hypotheses, our 78 reference masks, result tables, and one example video as
-# frames (V2, 274 frames, 14 MB), so the code runs without ffmpeg.
-# Not inside (all on GitHub): videos, frames of C/V1/V3, predicted masks, figures.
+# IS BUT limit: 5 MB. Inside: README, source code, report (PDF + LaTeX), poster
+# (PDF), proposal and hypotheses, our 78 reference masks, result tables, and
+# example frames (the first two reference frames of each video).
+# Not inside (all on GitHub): videos, all other frames, predicted masks, figures.
 
 set -euo pipefail
 
@@ -23,7 +23,10 @@ CONTENT=(
   results/measurements.csv
   results/flow_magnitude.csv
   results/calibration.csv
-  frames/V2
+  frames/C/00000.jpg frames/C/00020.jpg
+  frames/V1/00000.jpg frames/V1/00020.jpg
+  frames/V2/00000.jpg frames/V2/00016.jpg
+  frames/V3/00000.jpg frames/V3/00020.jpg
 )
 
 if [ -n "$(git status --porcelain -- "${CONTENT[@]}")" ]; then
@@ -34,3 +37,6 @@ fi
 rm -f "$OUT"
 git archive --format=zip --prefix="$PREFIX" -o "$OUT" HEAD "${CONTENT[@]}"
 echo "$OUT: $(du -h "$OUT" | cut -f1), $(unzip -l "$OUT" | tail -1 | awk '{print $2}') files"
+if [ "$(stat -f%z "$OUT" 2>/dev/null || stat -c%s "$OUT")" -gt 5000000 ]; then
+  echo "Warning: larger than the 5 MB IS BUT limit"
+fi

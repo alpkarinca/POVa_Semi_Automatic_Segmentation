@@ -231,10 +231,10 @@
           <div><b>V3</b><span>acceleration<br>frame 280</span></div>
         </div>
         <div class="strips">
-          <div class="strip" style="width:calc(325 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-300 * var(--s))"></div>
-          <div class="strip" style="width:calc(350 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-955 * var(--s))"></div>
-          <div class="strip" style="width:calc(447 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-1575 * var(--s))"></div>
-          <div class="strip" style="width:calc(323 * var(--s))"><img src="../figures/overlay_grid.png" alt="" style="margin-left:calc(-2305 * var(--s))"></div>
+          <div class="strip" style="width:calc(325 * var(--s))"><img src="../figures/overlay_grid.jpg" alt="" style="margin-left:calc(-300 * var(--s))"></div>
+          <div class="strip" style="width:calc(350 * var(--s))"><img src="../figures/overlay_grid.jpg" alt="" style="margin-left:calc(-955 * var(--s))"></div>
+          <div class="strip" style="width:calc(447 * var(--s))"><img src="../figures/overlay_grid.jpg" alt="" style="margin-left:calc(-1575 * var(--s))"></div>
+          <div class="strip" style="width:calc(323 * var(--s))"><img src="../figures/overlay_grid.jpg" alt="" style="margin-left:calc(-2305 * var(--s))"></div>
         </div>
       </div>
       <div class="cap">Full-tracking masks at Flow + GrabCut's track-loss frame (first reference frame with J &lt; 0.5).
@@ -264,7 +264,7 @@
         <span class="m fg">Flow + GrabCut</span> is lost <b>suddenly at frame 16</b>, even when restarted from a fresh mask (re-init).
       </div>
       <div class="callout" style="border-color:var(--ink);margin-top:2.5mm">
-        <b>Mean re-init runtime:</b> <span class="m fg">Flow + GrabCut</span> 212 ms/frame (CPU); <span class="m sam">SAM 2</span> 819 ms/frame (Apple MPS).
+        <b>Re-init runtime (C, V1, V3):</b> <span class="m fg">Flow + GrabCut</span> 164–170 ms/frame (CPU); <span class="m sam">SAM 2</span> 803–839 ms/frame (Apple MPS).
         Hardware differs, so this is not a hardware-equivalent speed comparison.
       </div>
     </div>

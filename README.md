@@ -46,24 +46,18 @@ We used macOS (Apple M5) with Python 3.14. Everything runs from the **repository
 
 ## Example data
 
-To keep the submitted zip small, it contains only an example of our data. **All data is in the [Git repository](https://github.com/alpkarinca/POVa_Semi_Automatic_Segmentation).**
+The submitted zip has a 5 MB limit, so it contains only an example of our data. **All data is in the [Git repository](https://github.com/alpkarinca/POVa_Semi_Automatic_Segmentation).**
 
-| Folder | In the zip | In the repository |
+| Folder | In the zip | What it is |
 |---|---|---|
 | `masks/<video>/` | ✅ all | Our 78 reference masks, drawn by hand in CVAT (every 20 frames; V2 every 16 because it is 24 fps; V3 more often in the fast part). Black = background, any colour = person |
-| `frames/V2/` | ✅ example video | The 274 frames of V2 (low light), ready to use without ffmpeg |
+| `frames/<video>/` | ✅ 8 examples | The first two reference frames of each video (`00000` and `00020`; V2 `00016`), matching the masks of the same name |
 | `results/tables/`, `results/*.csv` | ✅ | Result tables and per-frame measurements, so our numbers can be checked without re-running anything |
-| `frames/C`, `V1`, `V3` | ❌ | Frames of the other three videos |
-| `videos/` | ❌ | The four original recordings `C.MOV`, `V1.MOV`, `V2.MOV`, `V3.MOV` |
-| `results/<method>/` | ❌ | All predicted masks, scores and runtimes |
-| `figures/` | ❌ | All figures (they are also in the report and poster PDFs) |
+| `videos/`, all other frames | ❌ repository only | The four original recordings and their extracted frames |
+| `results/<method>/` | ❌ repository only | All predicted masks, scores and runtimes |
+| `figures/` | ❌ repository only | All figures (they are also in the report and poster PDFs) |
 
-**Quick example with the zip** (V2 only, under a minute on a CPU):
-```bash
-python code/evaluate.py --self-test                      # metric tests on our 78 masks
-python code/run_tracking.py flow_grabcut --videos V2     # -> results/flow_grabcut/
-python code/evaluate.py results/flow_grabcut             # J, F, F2 for V2 (compare with results/tables/)
-```
+With the zip alone, `python code/evaluate.py --self-test` checks our metrics on the 78 masks. To re-run the experiments, clone the repository: it has the videos and all frames, and the steps below work as written.
 
 With the repository, the frames of every video can be made again from the videos:
 ```bash
