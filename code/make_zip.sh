@@ -3,9 +3,10 @@
 # Builds the IS BUT submission zip from the last commit (HEAD), so the zip
 # contains exactly what is on GitHub. Uncommitted changes are NOT included.
 #
-# IS BUT limit: 5 MB. Inside: README, source code, report (PDF + LaTeX), poster
-# (PDF), proposal and hypotheses, our 78 reference masks, result tables, and
-# example frames (the first two reference frames of each video).
+# IS BUT limit: 5 MB. Inside: README, source code, report (PDF only; the LaTeX
+# source is on GitHub), poster (PDF), proposal, roadmap and hypotheses, our 78
+# reference masks, result tables, and example frames (the first two reference
+# frames of each video).
 # Not inside (all on GitHub): videos, all other frames, predicted masks, figures.
 
 set -euo pipefail
@@ -16,7 +17,11 @@ PREFIX="POVa_Karinca_Orru/"
 CONTENT=(
   README.md
   code
-  docs
+  docs/report/report.pdf
+  "docs/Project Proposal - 18.11.26.pdf"
+  docs/roadmap.md
+  docs/hypotheses.md
+  docs/hypothesis_results.md
   poster_draft_3/poster.pdf
   masks
   results/tables

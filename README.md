@@ -118,7 +118,7 @@ masks/              our 78 hand-drawn reference masks
 results/<method>/   predicted masks (full/, reinit/), scores.csv, runtime.csv
 results/tables/     result tables (CSV + Markdown)
 figures/            all figures of the report and poster
-docs/               proposal, hypotheses, hypothesis results, report/ (LaTeX)
+docs/               proposal, roadmap, hypotheses, hypothesis results, report/ (LaTeX source + report.pdf; the zip has only report.pdf)
 poster_draft_3/     poster (poster.pdf) and its source (poster.html, make_assets.py, assets/)
 data/               DAVIS, only for calibration (downloaded, not in git)
 ```
