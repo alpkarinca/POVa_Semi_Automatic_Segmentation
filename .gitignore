@@ -9,3 +9,5 @@ __pycache__/
 # Poster drafts (only poster_draft_3 is kept in the repo)
 poster_draft/
 poster_draft_2/
+# Submission zip (made by code/make_zip.sh)
+POVa_Karinca_Orru.zip

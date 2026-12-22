@@ -6,7 +6,7 @@ We give a tracker the mask of a person in the first frame of a video and let it 
 
 - Git repository: https://github.com/alpkarinca/POVa_Semi_Automatic_Segmentation
 - Project proposal: [docs/Project Proposal - 18.11.26.pdf](docs/Project%20Proposal%20-%2018.11.26.pdf)
-- Report: [docs/report/report.pdf](docs/report/report.pdf) · Poster: [docs/poster/poster.pdf](docs/poster/poster.pdf)
+- Report: [docs/report/report.pdf](docs/report/report.pdf) · Poster: [poster_draft_3/poster.pdf](poster_draft_3/poster.pdf)
 
 **A short note from us.** We are bachelor's students, and POVa is a master's course; this is our first computer vision course. So for every step we tried to understand *why* it works before we used it: why backward flow and `remap` instead of pushing pixels forward, what the trimap of GrabCut really changes, why the official boundary F was not strict enough for our small person (so we added F2). If a decision below looks careful or slow, that is the reason. Where our data turned out weaker than planned (for example the camouflage), we say so in the results instead of hiding it.
 
@@ -46,15 +46,26 @@ We used macOS (Apple M5) with Python 3.14. Everything runs from the **repository
 
 ## Example data
 
-What is in the submitted zip and the repository:
+To keep the submitted zip small, it contains only an example of our data. **All data is in the [Git repository](https://github.com/alpkarinca/POVa_Semi_Automatic_Segmentation).**
 
-| Folder | What it is |
-|---|---|
-| `videos/` | The four original recordings `C.MOV`, `V1.MOV`, `V2.MOV`, `V3.MOV` |
-| `masks/<video>/` | Our 78 reference masks, drawn by hand in CVAT (every 20 frames; V2 every 16 because it is 24 fps; V3 more often in the fast part). Black = background, any colour = person |
-| `results/` | All predicted masks, scores, runtimes and tables, so nothing has to be re-run to check our numbers |
+| Folder | In the zip | In the repository |
+|---|---|---|
+| `masks/<video>/` | ✅ all | Our 78 reference masks, drawn by hand in CVAT (every 20 frames; V2 every 16 because it is 24 fps; V3 more often in the fast part). Black = background, any colour = person |
+| `frames/V2/` | ✅ example video | The 274 frames of V2 (low light), ready to use without ffmpeg |
+| `results/tables/`, `results/*.csv` | ✅ | Result tables and per-frame measurements, so our numbers can be checked without re-running anything |
+| `frames/C`, `V1`, `V3` | ❌ | Frames of the other three videos |
+| `videos/` | ❌ | The four original recordings `C.MOV`, `V1.MOV`, `V2.MOV`, `V3.MOV` |
+| `results/<method>/` | ❌ | All predicted masks, scores and runtimes |
+| `figures/` | ❌ | All figures (they are also in the report and poster PDFs) |
 
-The frames are not in the zip, because they can be made again from the videos:
+**Quick example with the zip** (V2 only, under a minute on a CPU):
+```bash
+python code/evaluate.py --self-test                      # metric tests on our 78 masks
+python code/run_tracking.py flow_grabcut --videos V2     # -> results/flow_grabcut/
+python code/evaluate.py results/flow_grabcut             # J, F, F2 for V2 (compare with results/tables/)
+```
+
+With the repository, the frames of every video can be made again from the videos:
 ```bash
 bash code/extract_frames.sh        # all four videos; or e.g. "bash code/extract_frames.sh V2"
 ```
@@ -113,7 +124,8 @@ masks/              our 78 hand-drawn reference masks
 results/<method>/   predicted masks (full/, reinit/), scores.csv, runtime.csv
 results/tables/     result tables (CSV + Markdown)
 figures/            all figures of the report and poster
-docs/               proposal, hypotheses, hypothesis results, report/ (LaTeX), poster/
+docs/               proposal, hypotheses, hypothesis results, report/ (LaTeX)
+poster_draft_3/     poster (poster.pdf) and its source (poster.html, make_assets.py, assets/)
 data/               DAVIS, only for calibration (downloaded, not in git)
 ```
 
@@ -129,6 +141,7 @@ data/               DAVIS, only for calibration (downloaded, not in git)
 | `make_tables.py`, `plot_curves.py` | Result tables, J / F2 curves, FP–FN and cost figures | Alp |
 | `correlation.py`, `overlays.py` | Spearman correlations (H8), overlay figures | Giulia |
 | `extract_frames.sh` | Frames from the videos | Alp |
+| `make_zip.sh` | Submission zip from the last commit (see Example data) | Alp |
 
 ---
 
